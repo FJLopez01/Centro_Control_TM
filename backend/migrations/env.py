@@ -5,6 +5,7 @@ from sqlalchemy import create_engine
 
 from scc.config import get_settings
 from scc.core import models  # noqa: F401  (registra las tablas en el metadata)
+from scc.modulos.colaboradores import models as _personal  # noqa: F401
 from scc.db import Base
 
 config = context.config

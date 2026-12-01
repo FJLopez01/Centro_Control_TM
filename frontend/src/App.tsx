@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useEstadoSistema } from "./api/sistema";
+import { rutasColaboradores } from "./modulos/colaboradores/rutas";
 import { MODULOS } from "./modulos/registro";
 import ModuloEnConstruccion from "./modulos/ModuloEnConstruccion";
 import AppShell from "./shell/AppShell";
@@ -17,6 +18,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      {rutasColaboradores}
       <Route
         element={
           <RutaProtegida>
@@ -25,7 +27,7 @@ export default function App() {
         }
       >
         <Route index element={<Inicio />} />
-        {MODULOS.map((m) => (
+        {MODULOS.filter((m) => m.id !== "colaboradores").map((m) => (
           <Route
             key={m.id}
             path={m.ruta.slice(1)}

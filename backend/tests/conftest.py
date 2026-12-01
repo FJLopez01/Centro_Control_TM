@@ -36,7 +36,12 @@ def engine() -> Iterator[Engine]:
 @pytest.fixture
 def fabrica(engine: Engine) -> sessionmaker[Session]:
     with engine.begin() as c:
-        c.execute(text("TRUNCATE core.sesion, core.evento_acceso, core.usuario RESTART IDENTITY CASCADE"))
+        c.execute(
+            text(
+                "TRUNCATE core.sesion, core.evento_acceso, core.usuario, personal.comision, personal.colaborador, "
+                "personal.importacion RESTART IDENTITY CASCADE"
+            )
+        )
     return sessionmaker(bind=engine, expire_on_commit=False)
 
 

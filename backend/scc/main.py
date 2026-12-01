@@ -9,6 +9,7 @@ from sqlalchemy.exc import OperationalError
 from . import __version__
 from .config import BACKEND_DIR, get_settings
 from .core import auth, sistema
+from .modulos.colaboradores.router import router as colaboradores_router
 
 
 def _ubicar_frontend() -> Path | None:
@@ -45,7 +46,7 @@ def create_app() -> FastAPI:
 
     app.include_router(sistema.router)
     app.include_router(auth.router)
-    # Los módulos (colaboradores, vacaciones, incidencias) registran aquí sus routers.
+    app.include_router(colaboradores_router)
 
     dist = _ubicar_frontend()
     if dist is not None:

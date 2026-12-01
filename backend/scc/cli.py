@@ -47,6 +47,32 @@ def restablecer(args: argparse.Namespace) -> None:
     print(f"Contraseña restablecida y cuenta desbloqueada: {correo}.")
 
 
+def importar_padron(args: argparse.Namespace) -> None:
+    from pathlib import Path
+
+    from .modulos.colaboradores.importador import importar
+
+    ruta = Path(args.archivo)
+    if not ruta.is_file():
+        sys.exit(f"No existe el archivo {ruta}.")
+    with fabrica_sesiones()() as db:
+        r = importar(db, ruta, usuario=args.usuario, confirmar=args.confirmar)
+
+    print(("IMPORTACIÓN APLICADA" if args.confirmar else "SIMULACIÓN (no se guardó nada; usa --confirmar para aplicar)") + f" · {r['archivo']}")
+    print(f"  Registros por hoja: {r['por_hoja']}")
+    print(f"  Por estatus: {r['por_estatus']}")
+    print(f"  Nuevos: {r['nuevos']} · Actualizados: {r['actualizados']} · Sin cambios: {r['sin_cambios']} · Comisiones nuevas: {r['comisiones_nuevas']}")
+    print(f"  Pendientes de validación: {r['pendientes_validacion']}")
+    if r["avisos"]:
+        print("  Avisos:")
+        for aviso, n in sorted(r["avisos"].items(), key=lambda x: -x[1]):
+            print(f"    {n:>4} × {aviso}")
+    if r["omitidas"]:
+        print(f"  Filas omitidas: {len(r['omitidas'])}")
+        for o in r["omitidas"]:
+            print(f"    {o['hoja']} · fila {o['fila']}: {o['motivo']}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="scc", description="Administración del Sistema de Control de CGOFP")
     sub = parser.add_subparsers(required=True)
@@ -60,6 +86,12 @@ def main() -> None:
     p = sub.add_parser("restablecer", help="Cambia la contraseña de un usuario y lo desbloquea")
     p.add_argument("--correo", required=True)
     p.set_defaults(func=restablecer)
+
+    p = sub.add_parser("importar-padron", help="Importa el padrón de RH (.xlsx). Sin --confirmar solo simula")
+    p.add_argument("archivo")
+    p.add_argument("--confirmar", action="store_true", help="Guarda los cambios en la base de datos")
+    p.add_argument("--usuario", default="administrador", help="Quién realiza la importación (queda en el registro)")
+    p.set_defaults(func=importar_padron)
 
     args = parser.parse_args()
     args.func(args)
