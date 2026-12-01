@@ -1,0 +1,32 @@
+# Datos reales de personal: nunca entran al repositorio
+Base de Datos/
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+
+# Credenciales y configuración local
+.env
+*.env
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+build/
+dist/
+*.spec.bak
+*.egg-info/
+
+# Node / frontend
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Editores y sistema
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

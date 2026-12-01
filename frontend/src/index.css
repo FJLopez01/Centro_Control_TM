@@ -1,0 +1,114 @@
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "tailwindcss";
+
+/* Tokens del Design System «Sistema de Control de CGOFP» (DS-Colores, DS-Tipografía, DS-Fundamentos). */
+@theme {
+  --font-sans: "Inter", Roboto, system-ui, sans-serif;
+
+  /* Primario · verde institucional (★ = oficiales: 600 y 500) */
+  --color-verde-950: #00321f;
+  --color-verde-900: #00412a;
+  --color-verde-800: #004a30;
+  --color-verde-700: #005a3a;
+  --color-verde-600: #006b45;
+  --color-verde-500: #16865b;
+  --color-verde-400: #2e9e6f;
+  --color-verde-300: #7cc4a2;
+  --color-verde-200: #bfe3d1;
+  --color-verde-100: #e6f4ec;
+  --color-verde-50: #f4faf7;
+
+  /* Acento · dorado (≤ 5 % de la superficie; nunca texto pequeño sobre blanco) */
+  --color-dorado-800: #6e5619;
+  --color-dorado-700: #8a6d22;
+  --color-dorado-600: #a8873a;
+  --color-dorado-500: #c9a44c;
+  --color-dorado-300: #e3cb8a;
+  --color-dorado-100: #f6eed8;
+  --color-dorado-50: #fbf7ec;
+
+  /* Neutros */
+  --color-gris-900: #26332e;
+  --color-gris-700: #4a5751;
+  --color-gris-600: #6b7771;
+  --color-gris-500: #8a958f;
+  --color-gris-400: #9aa6a0;
+  --color-gris-300: #c9d1cd;
+  --color-gris-200: #dfe5e2;
+  --color-gris-150: #e4e9e6;
+  --color-gris-100: #f3f5f4;
+  --color-gris-50: #f7f9f8;
+
+  /* Semánticos: base · texto · fondo · borde */
+  --color-exito: #16865b;
+  --color-exito-texto: #00593a;
+  --color-exito-fondo: #e6f4ec;
+  --color-exito-borde: #bfe3d1;
+  --color-advertencia: #b26b00;
+  --color-advertencia-texto: #7a4a00;
+  --color-advertencia-fondo: #fdf3e1;
+  --color-advertencia-borde: #f2d9a8;
+  --color-error: #c0392b;
+  --color-error-texto: #8e2a1f;
+  --color-error-mensaje: #b03427;
+  --color-error-fondo: #fbeae8;
+  --color-error-borde: #f0c4be;
+  --color-info: #1f6fb2;
+  --color-info-texto: #17507f;
+  --color-info-fondo: #e7f0f9;
+  --color-info-borde: #bed6ee;
+
+  /* Radios */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* Elevación */
+  --shadow-sm: 0 1px 2px rgba(16, 40, 30, 0.06), 0 1px 3px rgba(16, 40, 30, 0.06);
+  --shadow-md: 0 6px 16px rgba(16, 40, 30, 0.1);
+  --shadow-lg: 0 20px 48px rgba(16, 40, 30, 0.18);
+  --shadow-foco: 0 0 0 3px rgba(22, 134, 91, 0.22);
+  --shadow-foco-error: 0 0 0 3px rgba(192, 57, 43, 0.18);
+  --shadow-foco-boton: 0 0 0 3px #ffffff, 0 0 0 5px #16865b;
+
+  /* Movimiento */
+  --animate-aparecer: aparecer 0.32s ease-out both;
+  --animate-girar: spin 0.8s linear infinite;
+
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-gris-900);
+    background: var(--color-gris-100);
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    margin: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
