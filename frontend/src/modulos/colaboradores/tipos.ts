@@ -58,6 +58,7 @@ export interface Colaborador {
   readonly puestoOrigen: string;
   readonly estatus: Estatus;
   readonly fechaBaja: string;
+  readonly motivoBaja: string;
   /** URL de la fotografía; vacía si no hay. */
   readonly foto: string;
   /** Nombre del archivo adjunto por documento; vacío si está pendiente. */

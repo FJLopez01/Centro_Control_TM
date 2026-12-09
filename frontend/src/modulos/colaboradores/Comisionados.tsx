@@ -6,7 +6,6 @@ import { useTituloDocumento } from '../../componentes/TituloDocumento';
 import { useMenosMovimiento, useTemporizadores } from '../../utilidades/movimiento';
 import { SEDES, coordinacion } from './catalogos';
 import {
-  AVISO_COMISION,
   FILTROS_COMISIONADOS,
   FILTROS_VIGENCIA,
   conteoComisionados,
@@ -14,6 +13,7 @@ import {
   filtrarComisionados,
   resumen,
   type FiltroVigencia,
+  modosDisponibles,
   type FiltrosComisionados,
   type ModoComision,
   type Pestana,
@@ -21,13 +21,18 @@ import {
 import { Expediente } from './Expediente';
 import { FilaComisionado } from './FilaComisionado';
 import { MenuFiltro } from './MenuFiltro';
-import { ModalComision } from './ModalComision';
 import { hoyIso } from './reglas';
 import type { Colaborador } from './tipos';
 import { useColaboradores } from './useColaboradores';
 import { ModalAlta } from './alta/ModalAlta';
+import { ModalMovimiento } from './movimiento/ModalMovimiento';
+import { avisoMovimiento, type CapturaMovimiento } from './reglasMovimientos';
 import './colaboradores.css';
+import './movimiento/flujo.css';
 import './comisionados.css';
+
+/** Al enviar en comisión solo se elige personal propio activo sin una comisión en curso. */
+const enviable = (c: Colaborador) => modosDisponibles(c).includes('enviar');
 
 /** Parámetros de la URL: pestaña y filtros sobreviven a recargas y al botón Atrás. */
 const PARAM = { pestana: 'vista', busqueda: 'q', coordinacion: 'co', sede: 'sede', vigencia: 'vig' } as const;
@@ -111,10 +116,10 @@ export function Comisionados() {
     despues(4200, () => setAviso(null));
   }
 
-  function alAplicar(c: Colaborador, modo: ModoComision) {
+  function alAplicar(c: Colaborador, _m: unknown, captura: CapturaMovimiento) {
     reemplazar(c);
     setGestion(null);
-    resaltar(c, AVISO_COMISION[modo]);
+    resaltar(c, avisoMovimiento(captura));
   }
 
   function alGuardarAlta(c: Colaborador) {
@@ -322,10 +327,12 @@ export function Comisionados() {
 
       {expediente && <Expediente colaborador={expediente} alCerrar={() => setSeleccionado(null)} />}
       {gestion && (
-        <ModalComision
+        <ModalMovimiento
+          tipo="com"
           colaboradores={lista}
           colaboradorId={gestion.colaboradorId}
-          modo={gestion.modo}
+          modoComision={gestion.modo ?? undefined}
+          elegible={enviable}
           hoy={hoy}
           alCerrar={() => setGestion(null)}
           alAplicar={alAplicar}

@@ -236,7 +236,7 @@ export function colaboradorDesdeAlta(f: FormularioAlta, id: string): Colaborador
     coordinacion: f.coordinacion, sede, denominacion, direccion,
     puesto: propio ? f.puesto : '', plaza: propio ? f.plaza : '', reportaA: propio ? f.reportaA : '',
     puestoOrigen: propio ? '' : f.puestoOrigen.trim(),
-    estatus: propio ? 'act' : 'com', fechaBaja: '', foto: f.foto, documentos: { ...f.documentos }, comision: null,
+    estatus: propio ? 'act' : 'com', fechaBaja: '', motivoBaja: '', foto: f.foto, documentos: { ...f.documentos }, comision: null,
   };
 }
 

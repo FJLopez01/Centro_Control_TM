@@ -4,26 +4,29 @@
  * las altas en el navegador. Se reemplaza por el API sin tocar la interfaz.
  */
 import { DOCUMENTOS, PUESTOS, type Denominacion, type DireccionId, type Sede } from '../../modulos/colaboradores/catalogos';
-import { aplicarComision, detalleComision, modosDisponibles, motivoNoGestionable, sumarDias, validarComision, type CapturaComision } from '../../modulos/colaboradores/comisiones';
+import { sumarDias } from '../../modulos/colaboradores/comisiones';
+import {
+  aplicarMovimiento,
+  motivoNoAplica,
+  ordenarBitacora,
+  puedeAplicar,
+  registroMovimiento,
+  validarMovimiento,
+  type CapturaMovimiento,
+  type Movimiento,
+  type TipoRegistro,
+} from '../../modulos/colaboradores/reglasMovimientos';
+import { fechaCorta } from '../../utilidades/formato';
 import { colaboradorDesdeAlta, hoyIso, normalizar, validarPaso } from '../../modulos/colaboradores/reglas';
 import type { Colaborador, FormularioAlta } from '../../modulos/colaboradores/tipos';
-import type { ResultadoAlta, ServicioColaboradores } from '../contratos';
+import type { ResultadoAlta, ResultadoMovimiento, ServicioColaboradores } from '../contratos';
 import { escribirJson, leerJson } from './almacen';
 
 const CLAVE_ALTAS = 'cgofp.colaboradores.altas';
 /** Versión vigente de cada colaborador modificado por un movimiento (id → colaborador). */
 const CLAVE_CAMBIOS = 'cgofp.colaboradores.cambios';
-/** Bitácora de movimientos registrados en este navegador (más reciente primero). */
-export const CLAVE_MOVIMIENTOS = 'cgofp.colaboradores.movimientos';
-
-export interface MovimientoLocal {
-  readonly id: string;
-  readonly tipo: 'com' | 'concl';
-  readonly colaboradorId: string;
-  readonly detalle: string;
-  /** Fecha y hora ISO de registro. */
-  readonly registrado: string;
-}
+/** Movimientos registrados en este navegador (más reciente primero). */
+const CLAVE_MOVIMIENTOS = 'cgofp.colaboradores.bitacora';
 
 type Spec =
   | [puesto: string, plaza: string, sede: Sede, estatus: 'act' | 'baja', genero: 'F' | 'M', reportaA?: 'A1' | 'A2']
@@ -99,7 +102,7 @@ export function generarPlantilla(semilla = 4242): Colaborador[] {
       parcial = {
         ...comun, contrato: azar() < 0.7 ? 'Estructural' : 'Eventual', nivel: elegir(['P22', 'P31', '10'] as const),
         coordinacion: sp[5], denominacion: sp[7], direccion: sp[6], puesto: '', plaza: '', reportaA: '', puestoOrigen: sp[1],
-        estatus: 'com', fechaBaja: '',
+        estatus: 'com', fechaBaja: '', motivoBaja: '',
       };
     } else {
       const pu = PUESTOS[sp[0]];
@@ -112,6 +115,7 @@ export function generarPlantilla(semilla = 4242): Colaborador[] {
         coordinacion: 'CGOFP', denominacion: pu.denominacion, direccion: pu.direccion, puesto: pu.clave, plaza: sp[1],
         reportaA: sp[5] ?? '', puestoOrigen: '', estatus: sp[3],
         fechaBaja: sp[3] === 'baja' ? `2026-${p2(3 + Math.floor(azar() * 8))}-${p2(1 + Math.floor(azar() * 28))}` : '',
+        motivoBaja: sp[3] === 'baja' ? (['Renuncia voluntaria', 'Término de contrato', 'Jubilación'][i % 3] ?? '') : '',
       };
     }
     if (militar) {
@@ -157,20 +161,50 @@ export function sembrarComisiones(lista: readonly Colaborador[], hoy: string): C
   });
 }
 
-export function crearColaboradoresLocal(ahora: () => Date = () => new Date()): ServicioColaboradores {
-  const base = sembrarComisiones(generarPlantilla(), hoyIso(ahora()));
+/** Historial sintético coherente con la plantilla: bajas, comisiones y algunos cambios recientes. */
+export function sembrarBitacora(lista: readonly Colaborador[], hoy: string, usuario: string): Movimiento[] {
+  const r: Movimiento[] = [];
+  const add = (tipo: TipoRegistro, c: Colaborador, detalle: string, fecha: string, hora: string) =>
+    r.push({ id: `s${r.length}`, tipo, colaboradorId: c.id, detalle, fecha, hora, usuario });
+  lista.forEach((c, i) => {
+    const hh = (h: number) => `${String(h).padStart(2, '0')}:${String((i * 7) % 60).padStart(2, '0')}`;
+    if (c.estatus === 'baja') add('baja', c, `Baja · ${c.motivoBaja} · efectiva el ${fechaCorta(c.fechaBaja)}`, c.fechaBaja, hh(9));
+    const com = c.comision;
+    if (com?.sentido === 'enviada') {
+      add('com', c, `Enviado a ${com.coordinacion} del ${fechaCorta(com.inicio)} al ${fechaCorta(com.fin)} · ${com.oficio}`, com.inicio, hh(11));
+      if (com.conclusion) add('concl', c, `Concluyó su comisión en ${com.coordinacion} · regresó a su plaza`, com.conclusion, hh(17));
+    }
+    if (com?.sentido === 'recibida') add('com', c, `Comisión recibida de ${c.coordinacion} · vigente hasta el ${fechaCorta(com.fin)}`, com.inicio, hh(10));
+  });
+  const primero = (f: (c: Colaborador) => boolean) => lista.find((c) => c.estatus === 'act' && f(c));
+  const a = primero((c) => c.sede === 'Cancún' && c.puesto === 'p_maq');
+  if (a) add('pue', a, 'Sede: Mérida → Cancún · Reasignación operativa', sumarDias(hoy, -12), '13:05');
+  const b = primero((c) => c.puesto === 'p_val');
+  if (b) add('edit', b, 'Actualizó teléfono y correo electrónico', sumarDias(hoy, -3), '16:40');
+  const d = primero((c) => c.puesto === 'p_mon');
+  if (d) add('edit', d, 'Adjuntó Comprobante de Domicilio al expediente', sumarDias(hoy, -1), '12:18');
+  return ordenarBitacora(r);
+}
+
+/** Usuario con el que se firman los movimientos de la bitácora. */
+export type UsuarioActual = () => string;
+
+export function crearColaboradoresLocal(usuarioActual: UsuarioActual = () => 'Sistema', ahora: () => Date = () => new Date()): ServicioColaboradores {
+  const hoy = hoyIso(ahora());
+  const base = sembrarComisiones(generarPlantilla(), hoy);
+  const bitacoraBase = sembrarBitacora(base, hoy, 'Elena Ruiz');
 
   function todos(): Colaborador[] {
     const cambios = leerJson<Record<string, Colaborador>>('local', CLAVE_CAMBIOS) ?? {};
     return [...(leerJson<Colaborador[]>('local', CLAVE_ALTAS) ?? []), ...base].map((c) => cambios[c.id] ?? c);
   }
 
-  function guardarCambio(c: Colaborador, movimiento: Omit<MovimientoLocal, 'id' | 'colaboradorId' | 'registrado'>) {
+  function registrarEnBitacora(c: Colaborador, tipo: TipoRegistro, detalle: string): Movimiento {
     const ts = ahora();
-    const cambios = leerJson<Record<string, Colaborador>>('local', CLAVE_CAMBIOS) ?? {};
-    escribirJson('local', CLAVE_CAMBIOS, { ...cambios, [c.id]: c });
-    const bitacora = leerJson<MovimientoLocal[]>('local', CLAVE_MOVIMIENTOS) ?? [];
-    escribirJson('local', CLAVE_MOVIMIENTOS, [{ id: `m${ts.getTime()}`, colaboradorId: c.id, registrado: ts.toISOString(), ...movimiento }, ...bitacora]);
+    const p2 = (n: number) => String(n).padStart(2, '0');
+    const m: Movimiento = { id: `m${ts.getTime()}`, tipo, colaboradorId: c.id, detalle, fecha: hoyIso(ts), hora: `${p2(ts.getHours())}:${p2(ts.getMinutes())}`, usuario: usuarioActual() };
+    escribirJson('local', CLAVE_MOVIMIENTOS, [m, ...(leerJson<Movimiento[]>('local', CLAVE_MOVIMIENTOS) ?? [])]);
+    return m;
   }
 
   return {
@@ -179,27 +213,31 @@ export function crearColaboradoresLocal(ahora: () => Date = () => new Date()): S
     },
     async registrar(alta: FormularioAlta): Promise<ResultadoAlta> {
       const actuales = todos();
-      const hoy = ahora();
+      const ts = ahora();
       for (let paso = 0; paso < 3; paso++) {
-        const errores = Object.values(validarPaso(paso, alta, actuales, hoy));
+        const errores = Object.values(validarPaso(paso, alta, actuales, ts));
         if (errores.length) return { ok: false, mensaje: errores[0] ?? 'Revisa la captura.' };
       }
-      const nuevo = colaboradorDesdeAlta(alta, `n${hoy.getTime()}`);
+      const nuevo = colaboradorDesdeAlta(alta, `n${ts.getTime()}`);
       escribirJson('local', CLAVE_ALTAS, [nuevo, ...(leerJson<Colaborador[]>('local', CLAVE_ALTAS) ?? [])]);
+      registrarEnBitacora(nuevo, 'alta', `Alta en el directorio · ${nuevo.coordinacion === 'CGOFP' ? 'Personal Propio' : `Comisionado de ${nuevo.coordinacion}`}`);
       return { ok: true, colaborador: nuevo };
     },
-    async gestionarComision(id: string, captura: CapturaComision): Promise<ResultadoAlta> {
-      const c = todos().find((x) => x.id === id);
+    async aplicarMovimiento(id: string, movimiento: CapturaMovimiento): Promise<ResultadoMovimiento> {
+      const actuales = todos();
+      const c = actuales.find((x) => x.id === id);
       if (!c) return { ok: false, mensaje: 'No se encontró al colaborador.' };
-      if (!modosDisponibles(c).includes(captura.modo)) {
-        return { ok: false, mensaje: motivoNoGestionable(c) || 'Esta acción ya no aplica a su comisión actual.' };
-      }
-      const errores = Object.values(validarComision(c, captura));
+      if (!puedeAplicar(movimiento.tipo, c)) return { ok: false, mensaje: motivoNoAplica(c) || 'Este movimiento ya no aplica.' };
+      const errores = Object.values(validarMovimiento(c, movimiento, actuales));
       if (errores.length) return { ok: false, mensaje: errores[0] ?? 'Revisa la captura.' };
-      const nuevo = aplicarComision(c, captura);
-      guardarCambio(nuevo, { tipo: captura.modo === 'concluir' ? 'concl' : 'com', detalle: detalleComision(c, captura) });
-      return { ok: true, colaborador: nuevo };
+      const nuevo = aplicarMovimiento(c, movimiento);
+      const { tipo, detalle } = registroMovimiento(c, movimiento);
+      const cambios = leerJson<Record<string, Colaborador>>('local', CLAVE_CAMBIOS) ?? {};
+      escribirJson('local', CLAVE_CAMBIOS, { ...cambios, [c.id]: nuevo });
+      return { ok: true, colaborador: nuevo, movimiento: registrarEnBitacora(nuevo, tipo, detalle) };
+    },
+    async listarMovimientos() {
+      return ordenarBitacora([...(leerJson<Movimiento[]>('local', CLAVE_MOVIMIENTOS) ?? []), ...bitacoraBase]);
     },
   };
 }
-

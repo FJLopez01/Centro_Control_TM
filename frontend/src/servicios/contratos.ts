@@ -4,7 +4,7 @@
  * se reemplaza por la del API (FastAPI + PostgreSQL) sin tocar componentes.
  */
 import type { ModuloId } from '../config/modulos';
-import type { CapturaComision } from '../modulos/colaboradores/comisiones';
+import type { CapturaMovimiento, Movimiento } from '../modulos/colaboradores/reglasMovimientos';
 import type { Colaborador, FormularioAlta } from '../modulos/colaboradores/tipos';
 
 export interface Usuario {
@@ -59,12 +59,18 @@ export type ResultadoAlta =
   | { readonly ok: true; readonly colaborador: Colaborador }
   | { readonly ok: false; readonly mensaje: string };
 
+export type ResultadoMovimiento =
+  | { readonly ok: true; readonly colaborador: Colaborador; readonly movimiento: Movimiento }
+  | { readonly ok: false; readonly mensaje: string };
+
 export interface ServicioColaboradores {
   listar(): Promise<readonly Colaborador[]>;
   /** Registra el alta. Las reglas se validan también del lado del servidor. */
   registrar(alta: FormularioAlta): Promise<ResultadoAlta>;
-  /** Envía, registra vigencia, prorroga o concluye una comisión y deja el movimiento en la bitácora. */
-  gestionarComision(id: string, captura: CapturaComision): Promise<ResultadoAlta>;
+  /** Aplica un movimiento (información, puesto, comisión o baja) y lo deja en la bitácora. */
+  aplicarMovimiento(id: string, movimiento: CapturaMovimiento): Promise<ResultadoMovimiento>;
+  /** Bitácora completa, más reciente primero. */
+  listarMovimientos(): Promise<readonly Movimiento[]>;
 }
 
 export interface Servicios {
