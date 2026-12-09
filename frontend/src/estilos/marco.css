@@ -1,0 +1,363 @@
+/* Marco común de los módulos: barra superior, encabezado y subnavegación (Línea C). */
+
+.c-page {
+  position: relative;
+  min-height: 100vh;
+  padding: 20px 32px 72px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 1520px;
+  margin: 0 auto;
+  /* La palabra de fondo sobresale a la derecha a propósito; no debe crear desplazamiento horizontal. */
+  overflow-x: clip;
+}
+
+/* Palabra de fondo en contorno, con el color del módulo */
+.c-word {
+  position: absolute;
+  right: -40px;
+  top: 110px;
+  font-family: var(--font-disp);
+  font-weight: 800;
+  font-size: clamp(120px, 17vw, 280px);
+  letter-spacing: -0.05em;
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--mod) 13%, transparent);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+/* Cortina de entrada del módulo (continúa la apertura circular del menú de bienvenida) */
+.c-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--mod);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: cShut 0.85s 0.3s var(--ease-cortina) both;
+  pointer-events: none;
+}
+.c-intro span {
+  font-family: var(--font-disp);
+  font-size: clamp(56px, 8vw, 110px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+/* Barra superior de vidrio */
+.c-nav {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: var(--vidrio);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--vidrio-borde);
+  border-radius: var(--radius-pill);
+  padding: 8px 8px 8px 20px;
+  box-shadow: var(--sombra-flotante);
+}
+.c-nav-izq,
+.c-nav-der {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.c-marca {
+  font-family: var(--font-disp);
+  font-size: 18px;
+  font-weight: 600;
+}
+.c-sigla {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--color-tinta-3);
+}
+
+.c-crumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-tinta-3);
+}
+.c-crumb b {
+  color: var(--color-tinta);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.c-crumb b i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mod);
+}
+
+/* Persona en sesión */
+.c-yo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.c-yo-ini {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-tinta);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  flex: none;
+}
+.c-yo-tx {
+  display: flex;
+  flex-direction: column;
+}
+.c-yo-tx b {
+  font-size: 14px;
+  font-weight: 700;
+}
+.c-yo-tx small {
+  font-size: 12.5px;
+  color: var(--color-tinta-3);
+}
+
+/* Botón oscuro de la barra (Menú de bienvenida / Salir) */
+.c-home {
+  font-size: 14px;
+  font-weight: 700;
+  border: 0;
+  background: var(--color-tinta);
+  color: #fff;
+  border-radius: var(--radius-pill);
+  padding: 0 18px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+.c-home:hover {
+  background: var(--mod);
+  color: #fff;
+}
+.c-home.salir:hover {
+  background: var(--color-inc);
+}
+.c-home:active {
+  transform: scale(0.97);
+}
+
+/* Cambiar módulo */
+.dd {
+  position: relative;
+}
+.c-mod {
+  font-size: 14px;
+  font-weight: 700;
+  border: 0;
+  background: rgba(23, 22, 26, 0.07);
+  color: var(--color-tinta);
+  border-radius: var(--radius-pill);
+  padding: 0 16px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.c-mod:hover,
+.c-mod[aria-expanded='true'] {
+  background: var(--color-tinta);
+  color: #fff;
+}
+.dd-m {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 40;
+  min-width: 280px;
+  max-height: 360px;
+  overflow: auto;
+  background: #fff;
+  border-radius: var(--radius-menu);
+  padding: 8px;
+  box-shadow: var(--sombra-menu);
+  animation: cPop 0.3s var(--ease-salida) both;
+  transform-origin: top left;
+}
+.mod-m {
+  left: auto;
+  right: 0;
+  min-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transform-origin: top right;
+}
+.mod-o {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 16px;
+  padding: 10px 12px;
+  text-decoration: none;
+  color: var(--color-tinta);
+  transition: background 0.2s;
+}
+.mod-o i {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  color: #fff;
+  font-style: normal;
+  font-family: var(--font-disp);
+  font-weight: 800;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.mod-o span {
+  display: flex;
+  flex-direction: column;
+}
+.mod-o b {
+  font-size: 14.5px;
+}
+.mod-o small {
+  font-size: 12px;
+  color: var(--color-tinta-4);
+}
+a.mod-o:hover,
+a.mod-o:focus-visible {
+  background: var(--color-papel-2);
+  color: var(--color-tinta);
+}
+.mod-o[aria-current='page'] {
+  background: var(--mod-suave);
+}
+
+/* Encabezado del módulo */
+.c-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.c-head-tx {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.c-eyebrow {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mod);
+}
+.c-titulo {
+  margin: 0;
+  font-family: var(--font-disp);
+  font-size: clamp(48px, 5.4vw, 84px);
+  line-height: 0.9;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+.c-corte {
+  font-size: 14px;
+  color: var(--color-tinta-3);
+}
+
+/* Subnavegación en píldora */
+.c-sub {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  background: rgba(23, 22, 26, 0.06);
+  border-radius: var(--radius-pill);
+  flex-wrap: wrap;
+}
+.c-sub a {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-tinta-2);
+  text-decoration: none;
+  border-radius: var(--radius-pill);
+  padding: 0 16px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+}
+.c-sub a:hover {
+  color: var(--color-tinta);
+  background: rgba(255, 255, 255, 0.6);
+}
+.c-sub a[aria-current='page'] {
+  background: #fff;
+  color: var(--color-tinta);
+  box-shadow: var(--sombra-boton);
+}
+.sub-n {
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: var(--color-inc);
+  color: #fff;
+  border-radius: var(--radius-pill);
+  padding: 2px 7px;
+}
+
+.c-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+@media (max-width: 760px) {
+  .c-page {
+    padding: 12px 16px 56px;
+    gap: 16px;
+  }
+  .c-nav {
+    border-radius: 24px;
+    padding: 10px 10px 10px 14px;
+  }
+  .c-word {
+    display: none;
+  }
+  .mod-m {
+    min-width: min(320px, calc(100vw - 32px));
+  }
+}

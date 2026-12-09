@@ -1,0 +1,73 @@
+/*
+ * Tokens de la Línea C (Experiencia Premium Experimental).
+ * Fuente: tableros aprobados del lienzo (PropuestaC, ColaboradoresC, VacacionesC, IncidenciasC).
+ * Se declaran en @theme para que Tailwind genere utilidades (bg-tinta, text-col, rounded-pill…)
+ * y quedan también como variables CSS para las hojas de componentes.
+ */
+@theme {
+  /* Tipografía (empaquetada, sin internet) */
+  --font-sans: 'Manrope Variable', system-ui, sans-serif;
+  --font-disp: 'Bricolage Grotesque Variable', 'Manrope Variable', sans-serif;
+
+  /* Superficies y tinta */
+  --color-fondo: #EDEAE4;
+  --color-papel: #F7F5F1;
+  --color-papel-2: #F3F1EC;
+  --color-campo: #F4F2EE;
+  --color-blanco: #FFFFFF;
+  --color-tinta: #17161A;
+  --color-tinta-2: #47434C;
+  --color-tinta-3: #5E5A63;
+  --color-tinta-4: #8F8A93;
+  --color-linea: rgba(23, 22, 26, 0.12);
+
+  /* Color por módulo */
+  --color-col: #3A3FD1;
+  --color-col-suave: #ECEBFB;
+  --color-vac: #0F7B62;
+  --color-vac-suave: #DDF1EA;
+  --color-inc: #C63D24;
+  --color-inc-suave: #FDF3F1;
+
+  /* Estados */
+  --color-ok: #0F7B62;
+  --color-aviso: #F2B33D;
+  --color-aviso-tinta: #8A5A00;
+  --color-error: #C63D24;
+  --color-error-tinta: #B0341D;
+
+  /* Color por Dirección (siempre visible en calendario y listados) */
+  --color-dir-cg: #17161A;
+  --color-dir-1: #3A3FD1;
+  --color-dir-2: #E0960F;
+  --color-dir-3: #C2417A;
+
+  /* Radios */
+  --radius-campo: 16px;
+  --radius-menu: 22px;
+  --radius-tarjeta: 28px;
+  --radius-panel: 30px;
+  --radius-hoja: 36px;
+  --radius-pill: 999px;
+
+  /* Movimiento */
+  --ease-salida: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-rebote: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-cortina: cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+:root {
+  /* Color del módulo activo: lo fija el marco de cada módulo */
+  --mod: var(--color-tinta);
+  --mod-suave: var(--color-papel-2);
+
+  /* Sombras */
+  --sombra-flotante: 0 20px 40px -30px rgba(23, 22, 26, 0.5);
+  --sombra-menu: 0 30px 60px -24px rgba(23, 22, 26, 0.45), 0 0 0 1px rgba(23, 22, 26, 0.06);
+  --sombra-hoja: 0 60px 120px -40px rgba(0, 0, 0, 0.6);
+  --sombra-boton: 0 8px 20px -14px rgba(23, 22, 26, 0.6);
+
+  /* Vidrio */
+  --vidrio: rgba(255, 255, 255, 0.6);
+  --vidrio-borde: rgba(255, 255, 255, 0.9);
+}
