@@ -37,12 +37,13 @@ El frontend consume sus datos a través de una capa de servicios (`frontend/src/
         ├── marco/              Marco común de los módulos y cambio de módulo
         ├── config/modulos.ts   Módulos, secciones y rutas
         ├── modulos/
-        │   └── colaboradores/  Directorio, expediente y alta en 4 pasos
+        │   └── colaboradores/  Directorio, expediente, alta, Comisionados y Movimientos
+        │       └── movimiento/ Flujo guiado de 3 pasos y formularios por tipo
         ├── servicios/          Contratos + implementación local
         ├── sesion/             Sesión y rutas protegidas
         ├── componentes/        Piezas reutilizables (diálogo, aviso, capa…)
         ├── estilos/            Tokens y estilos base de la Línea C
-        └── pruebas/            Pruebas de navegación, reglas y Directorio
+        └── pruebas/            Pruebas de navegación, reglas y pantallas
 ```
 
 La carpeta `Base de Datos/` (padrón real) está excluida del repositorio y nunca se sube.
@@ -67,6 +68,13 @@ La carpeta `Base de Datos/` (padrón real) está excluida del repositorio y nunc
   - Una comisión nueva no puede traslaparse con la anterior.
   - Al concluir, el recibido regresa a su coordinación (se conserva su expediente) y el enviado vuelve a Activo.
   - Cada movimiento pasa por confirmación con el antes → después y queda en la bitácora.
+- **Movimientos:** un colaborador en foco (en la URL), cuatro acciones y la bitácora. Las acciones que no aplican a la persona en foco se muestran deshabilitadas con el motivo.
+  - Todos los movimientos siguen el mismo flujo: Colaborador → Datos del movimiento → Confirmar (antes → después).
+  - **Información personal:** teléfono de 10 dígitos, correo válido, grado; al personal militar se le exigen escalón y matrícula. Documentos del expediente (PDF, JPG o PNG hasta 10 MB). Se necesita al menos un cambio.
+  - **Puesto, adscripción y plaza:** dirección, puesto del organigrama, plaza, sede, fecha efectiva y motivo. No se puede ocupar una plaza única o un identificador de plaza ya ocupados (la plaza actual de la persona sí cuenta como suya). Los maquinistas indican a qué Subgerente reportan. Al personal externo solo se le cambian dirección, sede y puesto de origen.
+  - **Comisión:** el mismo flujo de Comisionados (enviar, registrar vigencia, prorrogar o concluir).
+  - **Baja:** motivo del catálogo, fecha efectiva no anterior al ingreso y observaciones opcionales. Antes de confirmar se listan las consecuencias, y hay que escribir el N.º de empleado. La plaza queda vacante y una comisión activa se concluye con la misma fecha. Una persona dada de baja ya no admite movimientos.
+  - **Bitácora:** del más reciente al más antiguo, agrupada por día, con usuario y detalle. Filtros por tipo (la conclusión de comisión cuenta como comisión), búsqueda y "Solo esta persona". Indicadores de los últimos 30 días.
 
 ### 02 · Vacaciones y portal del colaborador
 
@@ -114,7 +122,8 @@ Para la base de datos, consulta `db/migraciones/README.md`. La conexión se toma
 - [x] Acceso con bloqueo tras 5 intentos fallidos
 - [x] Colaboradores · Directorio, expediente de consulta y alta en 4 pasos
 - [x] Colaboradores · Comisionados recibidos y enviados con gestión de vigencias
-- [ ] Colaboradores · Dashboard, Movimientos (bajas y cambios) y Organigrama
+- [x] Colaboradores · Movimientos: información, puesto, comisión y baja con bitácora
+- [ ] Colaboradores · Dashboard y Organigrama
 - [ ] Vacaciones · Calendario, Vacacionista, Solicitudes, Carga masiva, Documentos y Configuración
 - [ ] Portal del colaborador
 - [ ] Incidencias · Bitácora, Expedientes y Avisos de cruce
