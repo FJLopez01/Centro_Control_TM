@@ -1,0 +1,244 @@
+/**
+ * Catálogos del módulo Colaboradores (tomados del diseño aprobado de la Línea C).
+ * Al conectar el API se leerán de catalogo.* y org.*; la forma se conserva.
+ */
+
+export type DireccionId = 'cg' | 'dgrt' | 'dppo' | 'dgo';
+/** u = plaza única · t = dos plazas A1/A2 · m = varias plazas · q = varias plazas que reportan a un Subgerente A1/A2 */
+export type TipoPlaza = 'u' | 't' | 'm' | 'q';
+export type Denominacion = 'Inspector' | 'Admin' | 'SAB' | 'CGO' | 'Maquinista';
+export type Sede = 'Cancún' | 'Mérida' | 'S.F. Campeche' | 'Palenque' | 'Chetumal';
+
+export interface Direccion {
+  readonly id: DireccionId;
+  readonly numero: string;
+  readonly corto: string;
+  readonly nombre: string;
+  readonly color: string;
+}
+
+export interface Puesto {
+  readonly clave: string;
+  readonly nombre: string;
+  readonly tipo: TipoPlaza;
+  readonly direccion: DireccionId;
+  /** 0 titular · 1 gerencia · 2 subgerencia · 3 puesto operativo */
+  readonly nivel: 0 | 1 | 2 | 3;
+  readonly unidad: string;
+  readonly denominacion: Denominacion;
+  readonly ruta: readonly string[];
+}
+
+/** Puesto de Subgerente al que reportan los maquinistas (plazas A1 y A2). */
+export const PUESTO_SUBGERENTE_MAQUINISTAS = 's131';
+/** Número de plazas ofrecidas para puestos de varias plazas sin capacidad definida. */
+export const PLAZAS_PREDETERMINADAS = 6;
+
+interface SubRaw {
+  k: string;
+  n: string;
+  dos?: boolean;
+  pu: [string, string, TipoPlaza, Denominacion][];
+}
+interface GerRaw {
+  k: string;
+  n: string;
+  sub: SubRaw[];
+}
+interface DirRaw extends Direccion {
+  titular?: [string, string];
+  ger: GerRaw[];
+}
+
+const ESTRUCTURA: DirRaw[] = [
+  {
+    id: 'cg', numero: '0', corto: 'Coordinación General', color: 'var(--color-dir-cg)',
+    nombre: 'Coordinación General de Operación Ferroviaria de Pasajeros',
+    titular: ['cg', 'Coordinador de la Operación Ferroviaria de Pasajeros'],
+    ger: [],
+  },
+  {
+    id: 'dgrt', numero: '1', corto: 'Recursos Técnicos', color: 'var(--color-dir-1)',
+    nombre: 'Dirección de Gestión de Recursos Técnicos Ferroviarios de Transporte de Pasajeros',
+    ger: [
+      { k: 'g11', n: 'Gerencia de Gestión de Equipo Ferroviario de Pasajeros', sub: [
+        { k: 's111', n: 'Subgerencia de Control de Equipo Ferroviario de Pasajeros', pu: [['p_seg', 'Enlace Técnico de Seguimiento a la Programación de Equipo Ferroviario', 'u', 'Inspector']] },
+        { k: 's112', n: 'Subgerencia de Inspección y Aseguramiento Operativo del Equipo Ferroviario de Pasajeros', pu: [['p_rev', 'Enlace Técnico de Revisión Operacional del Equipo Ferroviario', 'u', 'Inspector'], ['p_est', 'Enlace Administrativo de Estadísticas de Inspección a Equipo Ferroviario', 'u', 'Inspector']] },
+      ] },
+      { k: 'g12', n: 'Gerencia de Gestión de Supervisores', sub: [
+        { k: 's121', n: 'Subgerencia de Control de Supervisores y Especialistas', pu: [['p_atp', 'Enlace Técnico de Atención a Pasajeros', 'm', 'SAB']] },
+      ] },
+      { k: 'g13', n: 'Gerencia de Gestión de Maquinista', sub: [
+        { k: 's131', n: 'Subgerencia de Control de Maquinistas', dos: true, pu: [['p_maq', 'Técnico Especializado de Operadores de Equipo Ferroviario de Pasajeros', 'q', 'Maquinista']] },
+      ] },
+    ],
+  },
+  {
+    id: 'dppo', numero: '2', corto: 'Planeación y Programación', color: 'var(--color-dir-2)',
+    nombre: 'Dirección de Planeación y Programación de Operaciones Ferroviarias de Pasajeros',
+    ger: [
+      { k: 'g21', n: 'Gerencia de Planeación de las Operaciones Ferroviarias de Pasajeros', sub: [
+        { k: 's211', n: 'Subgerencia de Gestión de Calidad, Análisis y Estadística de Operaciones', pu: [['p_can', 'Enlace Técnico de Control y Análisis de las Operaciones Ferroviarias', 'u', 'Admin'], ['p_esf', 'Enlace Técnico de Estadísticas Ferroviarias de Pasajeros', 'u', 'Admin'], ['p_cal', 'Enlace Técnico de Control de Calidad Operacional Ferroviaria de Pasajeros', 'u', 'Admin'], ['p_rde', 'Operativo Técnico de Registro de Datos Estadísticos Ferroviaria de Pasajeros', 'u', 'Admin']] },
+        { k: 's212', n: 'Subgerencia de Planificación de las Operaciones Ferroviarias de Pasajeros', pu: [['p_epl', 'Enlace Técnico de Estructura de Planeación Operacional Ferroviario de Pasajeros', 'm', 'Admin'], ['p_opl', 'Operativo Técnico de Estructura de Planeación Operacional Ferroviario de Pasajeros', 'u', 'Admin']] },
+      ] },
+      { k: 'g22', n: 'Gerencia de Integración y Programación de las Operaciones', sub: [
+        { k: 's221', n: 'Subgerencia de Integración de las Operaciones Ferroviarias de Pasajeros', pu: [['p_int', 'Enlace Técnico de Integración de Datos Operativos Ferroviarios de Pasajeros', 'u', 'Admin'], ['p_ana', 'Operativo Técnico de Análisis de Datos en Operaciones Ferroviarias', 'u', 'Admin']] },
+        { k: 's222', n: 'Subgerencia de Programación y Control de las Operaciones Ferroviarias de Pasajeros', pu: [['p_ope', 'Enlace Técnico de las Operaciones Ferroviarias de Pasajeros', 'u', 'CGO'], ['p_log', 'Enlace Técnico de Logística de las Operaciones Ferroviarias de Pasajeros', 'u', 'Admin'], ['p_spr', 'Operativo Técnico de Seguimiento de la Programación Ferroviaria de Pasajeros', 'u', 'CGO']] },
+      ] },
+    ],
+  },
+  {
+    id: 'dgo', numero: '3', corto: 'Gestión de Operaciones (CGO)', color: 'var(--color-dir-3)',
+    nombre: 'Dirección de Gestión de Operaciones Ferroviarias de Pasajeros (CGO)',
+    ger: [
+      { k: 'g31', n: 'Gerencia de Coordinación y Seguimiento de las Operaciones', sub: [
+        { k: 's311', n: 'Subgerencia de Seguimiento de Operaciones Ferroviarias de Pasajeros', pu: [['p_mon', 'Enlace Administrativo de Monitoreo de Operaciones Ferroviarias', 'u', 'CGO']] },
+        { k: 's312', n: 'Subgerencia de Registro y Evaluación de Operaciones Ferroviarias de Pasajeros', pu: [['p_rep', 'Enlace Técnico de Control de Reportes del Servicio Ferroviario', 'u', 'CGO'], ['p_eva', 'Enlace Administrativo de Evaluación del Servicio Ferroviario', 'u', 'CGO']] },
+      ] },
+      { k: 'g32', n: 'Gerencia de Control de Incidencias', sub: [
+        { k: 's321', n: 'Subgerencia de Incidencias de Servicios y Operacionales', pu: [['p_val', 'Enlace Técnico de Valoración de Incidencias Ferroviarias', 'u', 'CGO'], ['p_rin', 'Enlace Técnico de Registro de Incidencias Ferroviarias de Pasajeros', 'u', 'CGO']] },
+        { k: 's322', n: 'Subgerencia de Comunicación y Enlace de Operación Ferroviaria de Pasajeros', pu: [['p_com', 'Enlace Técnico de Comunicación de las Operaciones Ferroviarias', 'u', 'CGO'], ['p_ces', 'Enlace Especializado de Comunicación Estratégica de Operaciones Ferroviarias', 'u', 'CGO']] },
+      ] },
+    ],
+  },
+];
+
+export const DIRECCIONES: readonly Direccion[] = ESTRUCTURA.map(({ id, numero, corto, nombre, color }) => ({ id, numero, corto, nombre, color }));
+
+function construirPuestos() {
+  const puestos: Record<string, Puesto> = {};
+  const arbol = {} as Record<DireccionId, string[]>;
+  const titular = (n: string) => n.replace(/^Dirección de /, 'Director de ');
+  for (const d of ESTRUCTURA) {
+    const filas: string[] = [];
+    const agregar = (p: Puesto) => {
+      puestos[p.clave] = p;
+      filas.push(p.clave);
+    };
+    if (d.titular) {
+      agregar({ clave: d.titular[0], nombre: d.titular[1], tipo: 'u', direccion: d.id, nivel: 0, unidad: 'Titular de la Coordinación', denominacion: 'Admin', ruta: [d.nombre] });
+    } else {
+      agregar({ clave: `${d.id}_dir`, nombre: titular(d.nombre), tipo: 'u', direccion: d.id, nivel: 0, unidad: 'Titular de la Dirección', denominacion: 'Admin', ruta: [d.nombre] });
+    }
+    for (const g of d.ger) {
+      agregar({ clave: g.k, nombre: g.n.replace(/^Gerencia de /, 'Gerente de '), tipo: 'u', direccion: d.id, nivel: 1, unidad: g.n, denominacion: 'Admin', ruta: [d.nombre, g.n] });
+      for (const s of g.sub) {
+        agregar({
+          clave: s.k, nombre: s.n.replace(/^Subgerencia de /, 'Subgerente de '), tipo: s.dos ? 't' : 'u', direccion: d.id, nivel: 2,
+          unidad: s.n, denominacion: s.dos ? 'Maquinista' : 'Admin', ruta: [d.nombre, g.n, s.n],
+        });
+        for (const [clave, nombre, tipo, denominacion] of s.pu) {
+          agregar({ clave, nombre, tipo, direccion: d.id, nivel: 3, unidad: 'Puesto de la subgerencia', denominacion, ruta: [d.nombre, g.n, s.n] });
+        }
+      }
+    }
+    arbol[d.id] = filas;
+  }
+  return { puestos, arbol };
+}
+
+const construido = construirPuestos();
+export const PUESTOS: Readonly<Record<string, Puesto>> = construido.puestos;
+/** Puestos de cada dirección en orden jerárquico (para el selector del organigrama). */
+export const ARBOL_PUESTOS: Readonly<Record<DireccionId, readonly string[]>> = construido.arbol;
+
+export const SEDES: readonly Sede[] = ['Cancún', 'Mérida', 'S.F. Campeche', 'Palenque', 'Chetumal'];
+
+export const DENOMINACIONES: readonly Denominacion[] = ['Inspector', 'Admin', 'SAB', 'CGO', 'Maquinista'];
+export const COLOR_DENOMINACION: Readonly<Record<Denominacion, readonly [fondo: string, texto: string]>> = {
+  Inspector: ['#3A3FD1', '#fff'],
+  Admin: ['#17161A', '#fff'],
+  SAB: ['#D9DAFB', '#17161A'],
+  CGO: ['#F3E6CF', '#17161A'],
+  Maquinista: ['#F2B33D', '#17161A'],
+};
+
+export interface Coordinacion {
+  readonly clave: string;
+  readonly nombre: string;
+  readonly unidad: string;
+}
+/** Coordinación propia: define el vínculo «Personal Propio». */
+export const COORDINACION_PROPIA = 'CGOFP';
+export const COORDINACIONES: readonly Coordinacion[] = [
+  { clave: 'CGMIF', nombre: 'Coordinación General de Mantenimiento de Infraestructura Ferroviaria', unidad: 'Unidad de Administración de Infraestructura' },
+  { clave: 'CGMSF', nombre: 'Coordinación General de Mantenimiento de Sistemas Ferroviarios', unidad: 'Unidad de Administración de Infraestructura' },
+  { clave: 'CGSyCF', nombre: 'Coordinación General de Seguridad y Circulación Ferroviaria', unidad: 'Unidad de Administración de Infraestructura' },
+  { clave: 'CGGIF', nombre: 'Coordinación General Gestión de Infraestructura Ferroviaria', unidad: 'Unidad de Administración de Infraestructura' },
+  { clave: 'CGF', nombre: 'Coordinación General de Finanzas', unidad: 'Unidad de Administración y Finanzas' },
+  { clave: 'CGRH', nombre: 'Coordinación General de Recursos Humanos', unidad: 'Unidad de Administración y Finanzas' },
+  { clave: 'CGRMySG', nombre: 'Coordinación General de Recursos Materiales y Servicios Generales', unidad: 'Unidad de Administración y Finanzas' },
+  { clave: 'CGTIC', nombre: 'Coordinación General de Tecnologías de la Información y Comunicaciones', unidad: 'Unidad de Administración y Finanzas' },
+  { clave: 'CGOFP', nombre: 'Coordinación General de Operación Ferroviaria de Pasajeros', unidad: 'Unidad de Operación de Transporte Ferroviario' },
+  { clave: 'CGOFC', nombre: 'Coordinación General de Operación Ferroviaria de Carga', unidad: 'Unidad de Operación de Transporte Ferroviario' },
+  { clave: 'CGMEF', nombre: 'Coordinación General de Mantenimiento de Equipo Ferroviario', unidad: 'Unidad de Operación de Transporte Ferroviario' },
+  { clave: 'CGEC', nombre: 'Coordinación General de Estrategia Corporativa', unidad: 'Unidad de Estrategia Corporativa y Comercial' },
+  { clave: 'CGCSF', nombre: 'Coordinación General de Comercialización de Servicios Ferroviarios', unidad: 'Unidad de Estrategia Corporativa y Comercial' },
+];
+
+/** Coordinaciones agrupadas por Unidad, en el orden del catálogo. */
+export function coordinacionesPorUnidad(): { unidad: string; coordinaciones: Coordinacion[] }[] {
+  const grupos: { unidad: string; coordinaciones: Coordinacion[] }[] = [];
+  for (const c of COORDINACIONES) {
+    const g = grupos.find((x) => x.unidad === c.unidad);
+    if (g) g.coordinaciones.push(c);
+    else grupos.push({ unidad: c.unidad, coordinaciones: [c] });
+  }
+  return grupos;
+}
+
+export const NIVELES_SALARIALES = ['K22', 'M33', 'N32', 'N33', 'O33', 'P21', 'P22', 'P23', 'P31', 'P33', '9', '10', '11'] as const;
+export type NivelSalarial = (typeof NIVELES_SALARIALES)[number];
+
+export const GRADOS_MILITARES: readonly { grupo: string; grados: readonly string[] }[] = [
+  { grupo: 'Generales de Guardia Nacional', grados: ['General de División', 'General de Brigada', 'General Brigadier'] },
+  { grupo: 'Jefes de Guardia Nacional', grados: ['Coronel', 'Teniente Coronel', 'Mayor'] },
+  { grupo: 'Oficiales de Guardia Nacional', grados: ['Capitán Primero', 'Capitán Segundo', 'Teniente', 'Subteniente'] },
+  { grupo: 'Tropa de Guardia Nacional', grados: ['Sargento Primero', 'Sargento Segundo', 'Cabo', 'Soldado'] },
+];
+
+export type Genero = 'F' | 'M';
+/** Grados académicos; la etiqueta se adapta al género capturado. */
+export const GRADOS_ACADEMICOS: readonly { valor: string; F?: string; M?: string; X: string }[] = [
+  { valor: 'C.', F: 'C. · Ciudadana', M: 'C. · Ciudadano', X: 'C. · Ciudadano(a)' },
+  { valor: 'T.S.U.', F: 'T.S.U. · Técnica Superior Universitaria', M: 'T.S.U. · Técnico Superior Universitario', X: 'T.S.U. · Técnico(a) Superior Universitario(a)' },
+  { valor: 'Lic.', F: 'Lic. · Licenciada', M: 'Lic. · Licenciado', X: 'Lic. · Licenciado(a)' },
+  { valor: 'Ing.', F: 'Ing. · Ingeniera', M: 'Ing. · Ingeniero', X: 'Ing. · Ingeniero(a)' },
+  { valor: 'Mtro.', M: 'Mtro. · Maestro', X: 'Mtro. · Maestro' },
+  { valor: 'Mtra.', F: 'Mtra. · Maestra', X: 'Mtra. · Maestra' },
+  { valor: 'Dr.', M: 'Dr. · Doctor', X: 'Dr. · Doctor' },
+  { valor: 'Dra.', F: 'Dra. · Doctora', X: 'Dra. · Doctora' },
+];
+/** Equivalencias de grado académico al cambiar el género. */
+export const GRADO_POR_GENERO: Readonly<Record<Genero, Readonly<Record<string, string>>>> = {
+  F: { 'Mtro.': 'Mtra.', 'Dr.': 'Dra.' },
+  M: { 'Mtra.': 'Mtro.', 'Dra.': 'Dr.' },
+};
+
+export const ESCALONES_SUGERIDOS = ['1/O. ELN. 2024', '2/O. ELN. 2024', '3/O. ELN. 2024', '4/O. ELN. 2024', '5/O. ELN. 2025', '6/O. ELN. 2025'];
+
+export type DocumentoId = 'acta' | 'rfc' | 'nss' | 'dom' | 'ine';
+export const DOCUMENTOS: readonly { id: DocumentoId; nombre: string }[] = [
+  { id: 'acta', nombre: 'Acta de Nacimiento' },
+  { id: 'rfc', nombre: 'RFC (Constancia de Situación Fiscal)' },
+  { id: 'nss', nombre: 'Número del Seguro Social (NSS)' },
+  { id: 'dom', nombre: 'Comprobante de Domicilio' },
+  { id: 'ine', nombre: 'Identificación oficial INE' },
+];
+
+export const PASOS_ALTA = [
+  { titulo: 'Identificación', detalle: 'Datos personales' },
+  { titulo: 'Laboral', detalle: 'Ingreso y contrato' },
+  { titulo: 'Organización', detalle: 'Adscripción y puesto' },
+  { titulo: 'Expediente', detalle: 'Documentos opcionales' },
+] as const;
+
+export function direccion(id: DireccionId): Direccion {
+  const d = DIRECCIONES.find((x) => x.id === id);
+  if (!d) throw new Error(`Dirección desconocida: ${id}`);
+  return d;
+}
+
+export function coordinacion(clave: string): Coordinacion | undefined {
+  return COORDINACIONES.find((c) => c.clave === clave);
+}
