@@ -33,5 +33,10 @@ export function useColaboradores() {
     setEstado((e) => (e.fase === 'listo' ? { fase: 'listo', lista: [c, ...e.lista] } : e));
   }, []);
 
-  return { estado, reintentar, agregar };
+  /** Sustituye a un colaborador ya listado tras aplicar un movimiento. */
+  const reemplazar = useCallback((c: Colaborador) => {
+    setEstado((e) => (e.fase === 'listo' ? { fase: 'listo', lista: e.lista.map((x) => (x.id === c.id ? c : x)) } : e));
+  }, []);
+
+  return { estado, reintentar, agregar, reemplazar };
 }

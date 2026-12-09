@@ -1,7 +1,25 @@
 import type { Denominacion, DireccionId, DocumentoId, Genero, NivelSalarial, Sede } from './catalogos';
 
-/** act = Activo en CGOFP · com = Comisionado recibido de otra coordinación · baja = Baja */
-export type Estatus = 'act' | 'com' | 'baja';
+/**
+ * act = Activo en CGOFP · com = Comisionado recibido de otra coordinación · baja = Baja ·
+ * fin = comisionado recibido cuya comisión concluyó (regresó a su coordinación; el expediente se conserva).
+ */
+export type Estatus = 'act' | 'com' | 'baja' | 'fin';
+
+/** RECIBIDA: de otra coordinación hacia CGOFP. ENVIADA: de CGOFP hacia otra (personal.comision.sentido). */
+export type SentidoComision = 'recibida' | 'enviada';
+
+export interface Comision {
+  readonly sentido: SentidoComision;
+  /** Coordinación de origen (recibida) o destino (enviada). Nunca CGOFP. */
+  readonly coordinacion: string;
+  readonly inicio: string;
+  readonly fin: string;
+  readonly oficio: string;
+  readonly motivo: string;
+  /** Fecha de conclusión; vacía mientras la comisión sigue activa. */
+  readonly conclusion: string;
+}
 export type TipoPersonal = 'Civil' | 'Militar';
 export type Contrato = 'Estructural' | 'Eventual';
 export type Subgerente = 'A1' | 'A2';
@@ -44,6 +62,8 @@ export interface Colaborador {
   readonly foto: string;
   /** Nombre del archivo adjunto por documento; vacío si está pendiente. */
   readonly documentos: Readonly<Record<DocumentoId, string>>;
+  /** Comisión vigente o la última registrada. Recibido sin vigencia registrada: null. */
+  readonly comision: Comision | null;
 }
 
 /** Captura del alta: todos los campos empiezan vacíos. */

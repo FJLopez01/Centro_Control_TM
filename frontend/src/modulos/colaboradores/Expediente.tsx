@@ -2,17 +2,10 @@ import { useRef } from 'react';
 import { X } from 'lucide-react';
 import { Capa } from '../../componentes/Capa';
 import { useDialogo } from '../../componentes/useDialogo';
+import { fechaCorta } from '../../utilidades/formato';
 import { COLOR_DENOMINACION, DOCUMENTOS, PUESTOS, direccion } from './catalogos';
-import { etiquetaEstatus, iniciales, nombreCompleto, nombreCoordinacion, nombrePuesto, vinculo } from './reglas';
+import { claseEstatus, etiquetaEstatus, iniciales, nombreCompleto, nombreCoordinacion, nombrePuesto, vinculo } from './reglas';
 import type { Colaborador } from './tipos';
-
-const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-
-function fechaCorta(iso: string): string {
-  if (!iso) return '—';
-  const [a, m, d] = iso.split('-').map(Number);
-  return `${d} ${MESES[(m ?? 1) - 1]} ${a}`;
-}
 
 function telefono(t: string): string {
   return t.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3');
@@ -64,7 +57,7 @@ export function Expediente({ colaborador: c, alCerrar }: { colaborador: Colabora
             </span>
             <span className="disp text-[30px] leading-none font-extrabold tracking-[-.03em]">{nombre}</span>
             <span className="num text-sm font-bold text-tinta-3">N.º {c.numero}</span>
-            <span className={`st ${c.estatus} self-start`}>{etiquetaEstatus(c)}</span>
+            <span className={`st ${claseEstatus(c)} self-start`}>{etiquetaEstatus(c)}</span>
           </div>
         </div>
         <div className="xp-ruta">

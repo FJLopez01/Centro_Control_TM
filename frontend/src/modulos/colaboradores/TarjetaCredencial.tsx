@@ -1,7 +1,7 @@
 import type { CSSProperties, MouseEvent } from 'react';
 import { ArrowRight, MapPin } from 'lucide-react';
 import { COLOR_DENOMINACION, PUESTOS, direccion } from './catalogos';
-import { etiquetaEstatus, iniciales, nombreCompleto, nombrePuesto } from './reglas';
+import { claseEstatus, etiquetaEstatus, iniciales, nombreCompleto, nombrePuesto } from './reglas';
 import type { Colaborador } from './tipos';
 
 interface Props {
@@ -60,7 +60,7 @@ export function TarjetaCredencial({ colaborador: c, indice, nuevo, reducido, alA
           </span>
           <span className="cr-num num">N.º {c.numero}</span>
           <span className="cr-name disp">{nombre}</span>
-          <span className={`st ${c.estatus}`}>{estatus}</span>
+          <span className={`st ${claseEstatus(c)}`}>{estatus}</span>
         </span>
         <span className="cr-body">
           <span className="cr-k">Dirección</span>

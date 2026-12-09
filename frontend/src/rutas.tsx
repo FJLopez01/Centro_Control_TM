@@ -6,12 +6,14 @@ import { MODULOS } from './config/modulos';
 import { MarcoModulo } from './marco/MarcoModulo';
 import { NoEncontrado } from './marco/NoEncontrado';
 import { SeccionPendiente } from './marco/SeccionPendiente';
+import { Comisionados } from './modulos/colaboradores/Comisionados';
 import { Directorio } from './modulos/colaboradores/Directorio';
 import { RutaProtegida } from './sesion/RutaProtegida';
 
 /** Secciones ya implementadas (módulo/sección). Las demás muestran su estado pendiente. */
 const PANTALLAS: Readonly<Record<string, ReactElement>> = {
   'colaboradores/directorio': <Directorio />,
+  'colaboradores/comisionados': <Comisionados />,
 };
 
 /**

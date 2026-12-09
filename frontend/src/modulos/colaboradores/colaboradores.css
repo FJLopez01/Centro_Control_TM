@@ -175,9 +175,9 @@
 .md-steps button.bad .sn{background:#C63D24;border-color:#C63D24;color:#fff}
 .md-pv{margin-top:auto;display:flex;flex-direction:column;gap:8px;position:relative;z-index:1}
 .pv-k{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
-.pv{background:#fff;color:#17161A;border-radius:24px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 30px 50px -30px rgba(0,0,0,.6);transform:rotate(-2deg);transition:transform .5s cubic-bezier(.16,1,.3,1)}
-.pv:hover{transform:rotate(0)}
-.pv .cr-den{align-self:flex-start;font-size:10px}
+.md-pv .pv{background:#fff;color:#17161A;border-radius:24px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 30px 50px -30px rgba(0,0,0,.6);transform:rotate(-2deg);transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.md-pv .pv:hover{transform:rotate(0)}
+.md-pv .pv .cr-den{align-self:flex-start;font-size:10px}
 .pv-ph{width:64px;height:64px;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,#3A3FD1,#8E91F0);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800}
 .pv-ph img{width:100%;height:100%;object-fit:cover}
 .md-main{display:flex;flex-direction:column;min-width:0;min-height:0}

@@ -20,3 +20,12 @@ export function saludo(fecha: Date): string {
   const h = fecha.getHours();
   return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
 }
+
+const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+/** 2026-03-07 → «7 mar 2026». Vacío → «—». */
+export function fechaCorta(iso: string): string {
+  if (!iso) return '—';
+  const [a, m, d] = iso.split('-').map(Number);
+  return `${d} ${MESES_CORTOS[(m ?? 1) - 1]} ${a}`;
+}

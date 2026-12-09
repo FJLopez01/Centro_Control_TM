@@ -4,6 +4,7 @@
  * se reemplaza por la del API (FastAPI + PostgreSQL) sin tocar componentes.
  */
 import type { ModuloId } from '../config/modulos';
+import type { CapturaComision } from '../modulos/colaboradores/comisiones';
 import type { Colaborador, FormularioAlta } from '../modulos/colaboradores/tipos';
 
 export interface Usuario {
@@ -62,6 +63,8 @@ export interface ServicioColaboradores {
   listar(): Promise<readonly Colaborador[]>;
   /** Registra el alta. Las reglas se validan también del lado del servidor. */
   registrar(alta: FormularioAlta): Promise<ResultadoAlta>;
+  /** Envía, registra vigencia, prorroga o concluye una comisión y deja el movimiento en la bitácora. */
+  gestionarComision(id: string, captura: CapturaComision): Promise<ResultadoAlta>;
 }
 
 export interface Servicios {

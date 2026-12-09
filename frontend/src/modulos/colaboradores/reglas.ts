@@ -31,16 +31,29 @@ export function nombrePuesto(c: Pick<Colaborador, 'puesto' | 'puestoOrigen'>): s
   return c.puesto ? (PUESTOS[c.puesto]?.nombre ?? '') : c.puestoOrigen;
 }
 
-export function etiquetaEstatus(c: Pick<Colaborador, 'estatus' | 'coordinacion'>): string {
+/** Personal propio con una comisión enviada sin concluir (incluye las vencidas). */
+export function enviadoActivo(c: Pick<Colaborador, 'estatus' | 'comision'>): boolean {
+  return c.estatus === 'act' && c.comision?.sentido === 'enviada' && !c.comision.conclusion;
+}
+
+export function etiquetaEstatus(c: Pick<Colaborador, 'estatus' | 'coordinacion' | 'comision'>): string {
   if (c.estatus === 'baja') return 'Baja';
+  if (c.estatus === 'fin') return `Comisión concluida · regresó a ${c.coordinacion}`;
   if (c.estatus === 'com') return `Comisionado · de ${c.coordinacion}`;
+  if (enviadoActivo(c)) return `Enviado · a ${c.comision?.coordinacion ?? ''}`;
   return 'Activo · CGOFP';
+}
+
+/** Clase visual del estatus: agrega «env» para el personal propio enviado en comisión. */
+export function claseEstatus(c: Pick<Colaborador, 'estatus' | 'comision'>): Estatus | 'env' {
+  return enviadoActivo(c) ? 'env' : c.estatus;
 }
 
 export const ETIQUETA_ESTATUS: Readonly<Record<Estatus, string>> = {
   act: 'Activo · CGOFP',
   com: 'Comisionado',
   baja: 'Baja',
+  fin: 'Comisión concluida',
 };
 
 /* ---------- Formato de captura ---------- */
@@ -223,7 +236,7 @@ export function colaboradorDesdeAlta(f: FormularioAlta, id: string): Colaborador
     coordinacion: f.coordinacion, sede, denominacion, direccion,
     puesto: propio ? f.puesto : '', plaza: propio ? f.plaza : '', reportaA: propio ? f.reportaA : '',
     puestoOrigen: propio ? '' : f.puestoOrigen.trim(),
-    estatus: propio ? 'act' : 'com', fechaBaja: '', foto: f.foto, documentos: { ...f.documentos },
+    estatus: propio ? 'act' : 'com', fechaBaja: '', foto: f.foto, documentos: { ...f.documentos }, comision: null,
   };
 }
 
@@ -276,9 +289,9 @@ export function conteoFaceta(lista: readonly Colaborador[], f: FiltrosDirectorio
   return conteo;
 }
 
-/** Orden del directorio: activos y comisionados primero, luego bajas; por apellido. */
+/** Orden del directorio: activos y comisionados primero; luego bajas y comisiones concluidas; por apellido. */
 export function ordenarDirectorio(lista: readonly Colaborador[]): Colaborador[] {
-  const peso = (c: Colaborador) => (c.estatus === 'baja' ? 1 : 0);
+  const peso = (c: Colaborador) => (c.estatus === 'baja' || c.estatus === 'fin' ? 1 : 0);
   return [...lista].sort(
     (a, b) =>
       peso(a) - peso(b) ||

@@ -4,12 +4,26 @@
  * las altas en el navegador. Se reemplaza por el API sin tocar la interfaz.
  */
 import { DOCUMENTOS, PUESTOS, type Denominacion, type DireccionId, type Sede } from '../../modulos/colaboradores/catalogos';
-import { colaboradorDesdeAlta, normalizar, validarPaso } from '../../modulos/colaboradores/reglas';
+import { aplicarComision, detalleComision, modosDisponibles, motivoNoGestionable, sumarDias, validarComision, type CapturaComision } from '../../modulos/colaboradores/comisiones';
+import { colaboradorDesdeAlta, hoyIso, normalizar, validarPaso } from '../../modulos/colaboradores/reglas';
 import type { Colaborador, FormularioAlta } from '../../modulos/colaboradores/tipos';
 import type { ResultadoAlta, ServicioColaboradores } from '../contratos';
 import { escribirJson, leerJson } from './almacen';
 
 const CLAVE_ALTAS = 'cgofp.colaboradores.altas';
+/** Versión vigente de cada colaborador modificado por un movimiento (id → colaborador). */
+const CLAVE_CAMBIOS = 'cgofp.colaboradores.cambios';
+/** Bitácora de movimientos registrados en este navegador (más reciente primero). */
+export const CLAVE_MOVIMIENTOS = 'cgofp.colaboradores.movimientos';
+
+export interface MovimientoLocal {
+  readonly id: string;
+  readonly tipo: 'com' | 'concl';
+  readonly colaboradorId: string;
+  readonly detalle: string;
+  /** Fecha y hora ISO de registro. */
+  readonly registrado: string;
+}
 
 type Spec =
   | [puesto: string, plaza: string, sede: Sede, estatus: 'act' | 'baja', genero: 'F' | 'M', reportaA?: 'A1' | 'A2']
@@ -76,7 +90,7 @@ export function generarPlantilla(semilla = 4242): Colaborador[] {
       id: `c${i}`, numero: String(10214 + i * 37 + Math.floor(azar() * 30)), nombre, apellidoPaterno: ap, apellidoMaterno: am,
       genero, fechaNacimiento, curp, rfc, telefono, correo, fechaIngreso,
       tipoPersonal: militar ? ('Militar' as const) : ('Civil' as const),
-      sede: sp[2], foto: '', documentos,
+      sede: sp[2], foto: '', documentos, comision: null,
     };
 
     let parcial: Omit<Colaborador, 'grado' | 'escalon' | 'matricula'>;
@@ -114,11 +128,49 @@ export function generarPlantilla(semilla = 4242): Colaborador[] {
   });
 }
 
+/**
+ * Comisiones sintéticas con fechas relativas a hoy, para que siempre haya vigentes, por vencer,
+ * vencidas y concluidas. Recibidos: los 6 externos. Enviados: 6 personas propias.
+ */
+export function sembrarComisiones(lista: readonly Colaborador[], hoy: string): Colaborador[] {
+  let folio = 118;
+  const oficio = () => `OF-CGOFP/2026/${folio++}`;
+  const RECIBIDAS: [number, number][] = [[-300, 65], [-210, 18], [-150, 200], [-400, -6], [-90, 120], [-30, 335]];
+  const ENVIADAS: [puesto: string, plaza: string, destino: string, inicio: number, fin: number, conclusion: number | null][] = [
+    ['p_atp', 'A3', 'CGOFC', -120, 60, null], ['p_rev', '', 'CGMEF', -60, 25, null], ['p_int', '', 'CGTIC', -200, -3, null],
+    ['p_spr', '', 'CGSyCF', -20, 160, null], ['p_epl', 'A2', 'CGF', -260, -30, -40], ['p_com', '', 'CGRH', -400, -90, -100],
+  ];
+  let r = 0;
+  const conRecibidas = lista.map((c): Colaborador => {
+    if (c.estatus !== 'com') return c;
+    const [i, f] = RECIBIDAS[r++ % RECIBIDAS.length] ?? [0, 30];
+    return { ...c, comision: { sentido: 'recibida', coordinacion: c.coordinacion, inicio: sumarDias(hoy, i), fin: sumarDias(hoy, f), oficio: oficio(), motivo: '', conclusion: '' } };
+  });
+  return conRecibidas.map((c) => {
+    const e = ENVIADAS.find(([pu, pl]) => c.puesto === pu && c.plaza === pl && c.estatus === 'act');
+    if (!e) return c;
+    const [, , destino, i, f, k] = e;
+    return {
+      ...c,
+      comision: { sentido: 'enviada', coordinacion: destino, inicio: sumarDias(hoy, i), fin: sumarDias(hoy, f), oficio: oficio(), motivo: 'Apoyo operativo', conclusion: k === null ? '' : sumarDias(hoy, k) },
+    };
+  });
+}
+
 export function crearColaboradoresLocal(ahora: () => Date = () => new Date()): ServicioColaboradores {
-  const base = generarPlantilla();
+  const base = sembrarComisiones(generarPlantilla(), hoyIso(ahora()));
 
   function todos(): Colaborador[] {
-    return [...(leerJson<Colaborador[]>('local', CLAVE_ALTAS) ?? []), ...base];
+    const cambios = leerJson<Record<string, Colaborador>>('local', CLAVE_CAMBIOS) ?? {};
+    return [...(leerJson<Colaborador[]>('local', CLAVE_ALTAS) ?? []), ...base].map((c) => cambios[c.id] ?? c);
+  }
+
+  function guardarCambio(c: Colaborador, movimiento: Omit<MovimientoLocal, 'id' | 'colaboradorId' | 'registrado'>) {
+    const ts = ahora();
+    const cambios = leerJson<Record<string, Colaborador>>('local', CLAVE_CAMBIOS) ?? {};
+    escribirJson('local', CLAVE_CAMBIOS, { ...cambios, [c.id]: c });
+    const bitacora = leerJson<MovimientoLocal[]>('local', CLAVE_MOVIMIENTOS) ?? [];
+    escribirJson('local', CLAVE_MOVIMIENTOS, [{ id: `m${ts.getTime()}`, colaboradorId: c.id, registrado: ts.toISOString(), ...movimiento }, ...bitacora]);
   }
 
   return {
@@ -134,6 +186,18 @@ export function crearColaboradoresLocal(ahora: () => Date = () => new Date()): S
       }
       const nuevo = colaboradorDesdeAlta(alta, `n${hoy.getTime()}`);
       escribirJson('local', CLAVE_ALTAS, [nuevo, ...(leerJson<Colaborador[]>('local', CLAVE_ALTAS) ?? [])]);
+      return { ok: true, colaborador: nuevo };
+    },
+    async gestionarComision(id: string, captura: CapturaComision): Promise<ResultadoAlta> {
+      const c = todos().find((x) => x.id === id);
+      if (!c) return { ok: false, mensaje: 'No se encontró al colaborador.' };
+      if (!modosDisponibles(c).includes(captura.modo)) {
+        return { ok: false, mensaje: motivoNoGestionable(c) || 'Esta acción ya no aplica a su comisión actual.' };
+      }
+      const errores = Object.values(validarComision(c, captura));
+      if (errores.length) return { ok: false, mensaje: errores[0] ?? 'Revisa la captura.' };
+      const nuevo = aplicarComision(c, captura);
+      guardarCambio(nuevo, { tipo: captura.modo === 'concluir' ? 'concl' : 'com', detalle: detalleComision(c, captura) });
       return { ok: true, colaborador: nuevo };
     },
   };
