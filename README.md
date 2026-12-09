@@ -1,0 +1,113 @@
+# Centro de Control · CGOFP
+
+Aplicación interna de la Coordinación General de Operación Ferroviaria de Pasajeros para gestionar colaboradores, vacaciones e incidencias desde un solo lugar, con trazabilidad completa.
+
+## Identidad visual: Línea C
+
+Todo el frontend sigue la **Línea C**, la única dirección de diseño vigente desde el 2 de diciembre de 2026.
+
+- **Tipografía:** Bricolage Grotesque para títulos y Manrope para texto. Las cifras usan `tabular-nums` para que las columnas alineen.
+- **Color por módulo:** cada módulo tiene su acento (Colaboradores en índigo) y cada Dirección y denominación su color propio, definidos como tokens en `frontend/src/estilos/tokens.css`.
+- **Movimiento con intención:** entradas escalonadas, credenciales con inclinación al cursor, modales con sacudida ante errores. Todo se desactiva con `prefers-reduced-motion`.
+- **Sin etiquetas de prueba en pantalla:** los datos locales son sintéticos, pero la interfaz se presenta como la final.
+
+## Stack
+
+| Capa | Tecnología |
+|---|---|
+| Frontend | React 19, TypeScript 7 (estricto), Vite 8, Tailwind CSS 4, React Router 8, lucide-react |
+| Pruebas | Vitest + Testing Library (jsdom) |
+| Base de datos | PostgreSQL con migraciones Alembic (`db/`) |
+| Backend | FastAPI (pendiente) |
+
+El frontend consume sus datos a través de una capa de servicios (`frontend/src/servicios/contratos.ts`). Hoy la implementación es local (`servicios/local`, con `localStorage`). Para conectar la API basta con escribir otra implementación de esos contratos y cambiarla en `ProveedorServicios`.
+
+## Estructura
+
+```
+.
+├── db/                         Base de datos aprobada (2026-12-09)
+│   ├── ARQUITECTURA.md         Modelo, reglas y seguridad
+│   ├── sql/                    Esquema, funciones, vistas, catálogos, permisos
+│   ├── migraciones/            Alembic (nunca editar 0001–0005: cambios en revisión nueva)
+│   └── pruebas/                Pruebas de integridad con datos sintéticos
+└── frontend/
+    └── src/
+        ├── acceso/             Pantalla de acceso y menú de bienvenida
+        ├── marco/              Marco común de los módulos y cambio de módulo
+        ├── config/modulos.ts   Módulos, secciones y rutas
+        ├── modulos/
+        │   └── colaboradores/  Directorio, expediente y alta en 4 pasos
+        ├── servicios/          Contratos + implementación local
+        ├── sesion/             Sesión y rutas protegidas
+        ├── componentes/        Piezas reutilizables (diálogo, aviso, capa…)
+        ├── estilos/            Tokens y estilos base de la Línea C
+        └── pruebas/            Pruebas de navegación, reglas y Directorio
+```
+
+La carpeta `Base de Datos/` (padrón real) está excluida del repositorio y nunca se sube.
+
+## Reglas de negocio por módulo
+
+### 01 · Colaboradores
+
+- **Directorio:** credenciales con búsqueda por nombre, N.º de empleado, CURP o puesto (sin distinguir acentos), estatus (Activo · CGOFP, Comisionado, Baja) y filtros por Dirección, sede y denominación con conteos. 10 credenciales por página; cualquier cambio de filtro vuelve a la página 1. Los filtros viven en la URL, así que se pueden compartir.
+- **Alta en 4 pasos:** Identificación, Laboral, Organización y Expediente.
+  - N.º de empleado de 5 a 6 dígitos y único; CURP (18) y RFC (13) con formato oficial y sin duplicados.
+  - Edad de 18 a 75 años; ingreso a partir de 2019, no futuro y con 18 años cumplidos.
+  - Personal militar: grado, escalón y matrícula obligatorios. Personal civil: grado académico adaptado al género.
+  - Personal propio (CGOFP) elige puesto del organigrama; no se puede ocupar una plaza única ya ocupada. Los maquinistas indican a qué Subgerente reportan.
+  - Personal externo queda como **Comisionado** con su coordinación y su puesto de origen.
+  - El expediente (acta, RFC, NSS, comprobante de domicilio, INE) es opcional en el alta.
+  - Cerrar con datos capturados pide confirmación.
+
+### 02 · Vacaciones y portal del colaborador
+
+- Dos semestres por año: enero–junio y julio–diciembre.
+- 10 días por semestre si los 6 meses de antigüedad se cumplen a más tardar el último día del semestre; se pueden usar desde el día en que se cumplen.
+- 4 periodos de 5 días. Para tomar 10 días seguidos se juntan los periodos 1+2 o 3+4, nunca 2+3.
+- Los días **no se acumulan**: vencen al cerrar el semestre.
+- Fines de semana, feriados de la LFT e inhábiles de la empresa no se descuentan.
+- Una licencia médica que se cruza con vacaciones genera un aviso y permite reprogramar los días afectados.
+- Flujo de solicitudes: aprobación del Director del área y firma del Coordinador General.
+- Portal del colaborador: acceso con número de empleado y una contraseña temporal inicial que debe cambiarse en el primer ingreso. El portal será una sección de este mismo sistema.
+
+### 03 · Incidencias
+
+- 6 tipos de documento en PDF: Aviso, Oficio de comisión, Licencia ordinaria, Licencia médica, Amonestación y Acta administrativa.
+- Visor de documentos dentro del expediente.
+- **Aviso de cruce:** cuando una licencia médica se empalma con vacaciones, se notifica para reprogramar.
+
+## Instalación y ejecución
+
+Requisitos: Node.js 22 o superior.
+
+```bash
+cd frontend
+npm install
+npm run dev        # http://localhost:5173
+```
+
+Otros comandos:
+
+```bash
+npm test           # pruebas
+npm run typecheck  # verificación de tipos
+npm run build      # compilación de producción
+```
+
+La cuenta local de desarrollo está en `frontend/src/servicios/local/semilla.ts`. Las altas que se registran localmente se guardan en el navegador (`localStorage`).
+
+Para la base de datos, consulta `db/migraciones/README.md`. La conexión se toma de la variable de entorno `SCC_DATABASE_URL`; ninguna credencial va en el repositorio.
+
+## Estado
+
+- [x] Base de datos aprobada con migraciones y pruebas de integridad
+- [x] Estructura base, tokens de la Línea C y navegación entre módulos
+- [x] Acceso con bloqueo tras 5 intentos fallidos
+- [x] Colaboradores · Directorio, expediente de consulta y alta en 4 pasos
+- [ ] Colaboradores · Dashboard, Comisionados, Movimientos (bajas y cambios) y Organigrama
+- [ ] Vacaciones · Calendario, Vacacionista, Solicitudes, Carga masiva, Documentos y Configuración
+- [ ] Portal del colaborador
+- [ ] Incidencias · Bitácora, Expedientes y Avisos de cruce
+- [ ] Backend FastAPI y conexión del frontend a la API
