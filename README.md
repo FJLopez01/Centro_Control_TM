@@ -60,6 +60,13 @@ La carpeta `Base de Datos/` (padrón real) está excluida del repositorio y nunc
   - Personal externo queda como **Comisionado** con su coordinación y su puesto de origen.
   - El expediente (acta, RFC, NSS, comprobante de domicilio, INE) es opcional en el alta.
   - Cerrar con datos capturados pide confirmación.
+- **Comisionados:** Recibidos (de otras coordinaciones hacia CGOFP) y Enviados (de CGOFP hacia otras) se consultan siempre por separado, con el saldo neto entre ambos.
+  - Vigencia: Vigente, Por vencer (30 días o menos), Vencida (sigue activa hasta concluirla), Concluida o Sin vigencia registrada.
+  - Enviar en comisión solo a personal propio activo sin una comisión en curso; conserva su plaza.
+  - Prórroga con oficio y fecha posterior al término actual; conclusión no anterior al inicio.
+  - Una comisión nueva no puede traslaparse con la anterior.
+  - Al concluir, el recibido regresa a su coordinación (se conserva su expediente) y el enviado vuelve a Activo.
+  - Cada movimiento pasa por confirmación con el antes → después y queda en la bitácora.
 
 ### 02 · Vacaciones y portal del colaborador
 
@@ -106,7 +113,8 @@ Para la base de datos, consulta `db/migraciones/README.md`. La conexión se toma
 - [x] Estructura base, tokens de la Línea C y navegación entre módulos
 - [x] Acceso con bloqueo tras 5 intentos fallidos
 - [x] Colaboradores · Directorio, expediente de consulta y alta en 4 pasos
-- [ ] Colaboradores · Dashboard, Comisionados, Movimientos (bajas y cambios) y Organigrama
+- [x] Colaboradores · Comisionados recibidos y enviados con gestión de vigencias
+- [ ] Colaboradores · Dashboard, Movimientos (bajas y cambios) y Organigrama
 - [ ] Vacaciones · Calendario, Vacacionista, Solicitudes, Carga masiva, Documentos y Configuración
 - [ ] Portal del colaborador
 - [ ] Incidencias · Bitácora, Expedientes y Avisos de cruce
