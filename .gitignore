@@ -1,32 +1,20 @@
-# Datos reales de personal: nunca entran al repositorio
-Base de Datos/
-*.xlsx
-*.xlsm
-*.xls
-*.csv
-
-# Credenciales y configuración local
-.env
-*.env
-!.env.example
-
-# Python
-.venv/
-__pycache__/
-*.py[cod]
-.pytest_cache/
-build/
-dist/
-*.spec.bak
-*.egg-info/
-
-# Node / frontend
+# Dependencias y compilados
 node_modules/
-frontend/dist/
+dist/
 *.tsbuildinfo
+__pycache__/
+*.pyc
+.venv/
 
-# Editores y sistema
-.vscode/
-.idea/
+# Configuración local y secretos
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Sistema
 Thumbs.db
 .DS_Store
+
+# Padrón real y archivos de trabajo con datos personales (no se versionan)
+Base de Datos/
