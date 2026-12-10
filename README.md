@@ -80,6 +80,13 @@ La carpeta `Base de Datos/` (padrón real) está excluida del repositorio y nunc
   - **Baja:** motivo del catálogo, fecha efectiva no anterior al ingreso y observaciones opcionales. Antes de confirmar se listan las consecuencias, y hay que escribir el N.º de empleado. La plaza queda vacante y una comisión activa se concluye con la misma fecha. Una persona dada de baja ya no admite movimientos.
   - **Bitácora:** del más reciente al más antiguo, agrupada por día, con usuario y detalle. Filtros por tipo (la conclusión de comisión cuenta como comisión), búsqueda y "Solo esta persona". Indicadores de los últimos 30 días.
 
+- **Organigrama:** Coordinación → Direcciones → Gerencias → Subgerencias → Puestos, con el titular (o la vacante) de cada unidad y la ocupación de cada puesto.
+  - Tipos de plaza: Titular único, Multiplaza (A1, A2… hasta las plazas autorizadas) y Multiplaza vinculada: cada maquinista reporta al Subgerente A1 o al A2. Las bajas no ocupan plaza; el personal enviado en comisión conserva la suya.
+  - El selector de plazas del alta ofrece las plazas autorizadas del puesto (o más, si ya hay alguien registrado en una plaza mayor).
+  - Vista completa o por dirección; búsqueda por unidad o titular (sin distinguir acentos) que conserva la ruta jerárquica, y filtro por tipo de plaza o con vacantes. Vista, dirección, búsqueda, filtro y nodo elegido viven en la URL.
+  - El panel muestra el resumen de la estructura o el detalle del nodo: ruta, plazas autorizadas, ocupadas y vacantes, ocupantes (abren su expediente) y la vinculación de maquinistas. Una plaza vacante abre el alta con el puesto y la plaza ya elegidos.
+  - La edición de la estructura (modo administrador del prototipo) todavía no está implementada.
+
 ### 02 · Vacaciones y portal del colaborador
 
 - Dos semestres por año: enero–junio y julio–diciembre.
@@ -128,7 +135,8 @@ Para la base de datos, consulta `db/migraciones/README.md`. La conexión se toma
 - [x] Colaboradores · Comisionados recibidos y enviados con gestión de vigencias
 - [x] Colaboradores · Movimientos: información, puesto, comisión y baja con bitácora
 - [x] Colaboradores · Dashboard con indicadores y filtros cruzados
-- [ ] Colaboradores · Organigrama
+- [x] Colaboradores · Organigrama de consulta
+- [ ] Colaboradores · Edición de la estructura del organigrama
 - [ ] Vacaciones · Calendario, Vacacionista, Solicitudes, Carga masiva, Documentos y Configuración
 - [ ] Portal del colaborador
 - [ ] Incidencias · Bitácora, Expedientes y Avisos de cruce
