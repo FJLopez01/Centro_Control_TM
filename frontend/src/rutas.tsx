@@ -7,12 +7,14 @@ import { MarcoModulo } from './marco/MarcoModulo';
 import { NoEncontrado } from './marco/NoEncontrado';
 import { SeccionPendiente } from './marco/SeccionPendiente';
 import { Comisionados } from './modulos/colaboradores/Comisionados';
+import { Dashboard } from './modulos/colaboradores/Dashboard';
 import { Directorio } from './modulos/colaboradores/Directorio';
 import { Movimientos } from './modulos/colaboradores/Movimientos';
 import { RutaProtegida } from './sesion/RutaProtegida';
 
 /** Secciones ya implementadas (módulo/sección). Las demás muestran su estado pendiente. */
 const PANTALLAS: Readonly<Record<string, ReactElement>> = {
+  'colaboradores/dashboard': <Dashboard />,
   'colaboradores/directorio': <Directorio />,
   'colaboradores/comisionados': <Comisionados />,
   'colaboradores/movimientos': <Movimientos />,
