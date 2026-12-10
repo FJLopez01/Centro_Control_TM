@@ -34,7 +34,7 @@ describe('Movimientos', () => {
   });
 
   it('da de baja con confirmación por número de empleado y lo registra en la bitácora', async () => {
-    montarEn('/colaboradores/movimientos');
+    const { enrutador } = montarEn('/colaboradores/movimientos');
     const u = userEvent.setup();
     await screen.findByText('20 movimientos');
     await u.click(screen.getByRole('button', { name: /Dar de baja/ }));
@@ -63,6 +63,7 @@ describe('Movimientos', () => {
     expect(screen.getByText('21 movimientos')).toBeInTheDocument();
     expect(filas()[0]).toHaveClass('new');
     expect(filas()[0]).toHaveTextContent(/Baja · Jubilación/);
-    expect(document.querySelector('.mv-act.edit')).toHaveAttribute('aria-disabled', 'true');
+    expect(enrutador.state.location.search).toMatch(/foco=/);
+    await waitFor(() => expect(document.querySelector('.mv-act.edit')).toHaveAttribute('aria-disabled', 'true'));
   });
 });
