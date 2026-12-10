@@ -52,6 +52,10 @@ La carpeta `Base de Datos/` (padrón real) está excluida del repositorio y nunc
 
 ### 01 · Colaboradores
 
+- **Dashboard:** plantilla vigente (activos en CGOFP + comisionados recibidos; los enviados y las bajas no suman), activos, recibidos por coordinación de origen y enviados por coordinación destino.
+  - Desgloses por Dirección, tipo de contrato, sede, tipo de personal y denominación. Un clic en cualquier barra o categoría filtra todo el tablero; un segundo clic quita el filtro.
+  - Cada desglose se calcula con todos los criterios menos el suyo, así siempre muestra las alternativas.
+  - Los criterios viven en la URL; si una combinación no tiene resultados se ofrece limpiar filtros.
 - **Directorio:** credenciales con búsqueda por nombre, N.º de empleado, CURP o puesto (sin distinguir acentos), estatus (Activo · CGOFP, Comisionado, Baja) y filtros por Dirección, sede y denominación con conteos. 10 credenciales por página; cualquier cambio de filtro vuelve a la página 1. Los filtros viven en la URL, así que se pueden compartir.
 - **Alta en 4 pasos:** Identificación, Laboral, Organización y Expediente.
   - N.º de empleado de 5 a 6 dígitos y único; CURP (18) y RFC (13) con formato oficial y sin duplicados.
@@ -123,7 +127,8 @@ Para la base de datos, consulta `db/migraciones/README.md`. La conexión se toma
 - [x] Colaboradores · Directorio, expediente de consulta y alta en 4 pasos
 - [x] Colaboradores · Comisionados recibidos y enviados con gestión de vigencias
 - [x] Colaboradores · Movimientos: información, puesto, comisión y baja con bitácora
-- [ ] Colaboradores · Dashboard y Organigrama
+- [x] Colaboradores · Dashboard con indicadores y filtros cruzados
+- [ ] Colaboradores · Organigrama
 - [ ] Vacaciones · Calendario, Vacacionista, Solicitudes, Carga masiva, Documentos y Configuración
 - [ ] Portal del colaborador
 - [ ] Incidencias · Bitácora, Expedientes y Avisos de cruce
