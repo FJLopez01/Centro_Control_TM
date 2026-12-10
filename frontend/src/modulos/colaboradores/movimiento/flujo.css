@@ -114,3 +114,8 @@
 .vg.venc{background:#F8E3DE;color:#B0341D}
 .vg.venc::before{animation:cmBlink .9s ease infinite}
 .vg.conc,.vg.sin{background:#F1EFEA;color:#8F8A93}
+.pill-btn.og-w{background:#fff;color:#17161A}
+.pill-btn.og-w:hover{background:#D9DAFB}
+.pill-btn.og-gw{background:rgba(255,255,255,.1);color:#fff}
+.pill-btn.og-gw:hover{background:rgba(255,255,255,.2)}
+.og-tip{margin:0;font-size:12.5px;line-height:1.5;color:#8F8A93}

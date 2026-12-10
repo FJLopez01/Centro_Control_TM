@@ -81,10 +81,6 @@
 
 
 @keyframes mvDot{0%{box-shadow:0 0 0 0 currentColor}100%{box-shadow:0 0 0 10px transparent}}
-.pill-btn.og-w{background:#fff;color:#17161A}
-.pill-btn.og-w:hover{background:#D9DAFB}
-.pill-btn.og-gw{background:rgba(255,255,255,.1);color:#fff}
-.pill-btn.og-gw:hover{background:rgba(255,255,255,.2)}
 @media (max-width:1180px){
 .mv-top{grid-template-columns:1fr}
 .mv-row{grid-template-columns:48px 14px minmax(0,1fr) auto}
@@ -111,5 +107,4 @@
 .mv-act,.mv-act::before,.mv-go{transition:none!important}
 .mv-act:hover{transform:none}
 }
-.og-tip{margin:0;font-size:12.5px;line-height:1.5;color:#8F8A93}
 .mv-tys button{white-space:nowrap}

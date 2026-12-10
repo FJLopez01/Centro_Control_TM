@@ -321,3 +321,8 @@
 .empty .ew{font-size:160px}
 .xp-sec dl{grid-template-columns:1fr}
 }
+
+.c-seg{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(23,22,26,.06)}
+.c-seg button{font:inherit;font-size:12.5px;font-weight:700;color:#5E5A63;border:0;background:transparent;border-radius:999px;padding:0 12px;min-height:34px;cursor:pointer;transition:background .2s,color .2s}
+.c-seg button:hover{color:#17161A}
+.c-seg button.on{background:#17161A;color:#fff}

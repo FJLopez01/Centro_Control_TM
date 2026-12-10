@@ -15,14 +15,16 @@ interface Props {
   readonly colaboradores: readonly Colaborador[];
   readonly alCerrar: () => void;
   readonly alGuardar: (c: Colaborador) => void;
+  /** Datos precargados, p. ej. el puesto y la plaza elegidos en el organigrama. */
+  readonly inicial?: Partial<FormularioAlta> | undefined;
 }
 
 const PASOS_CON_VALIDACION = 3;
 
 /** Alta de colaborador en 4 pasos con validación por paso y confirmación antes de descartar. */
-export function ModalAlta({ colaboradores, alCerrar, alGuardar }: Props) {
+export function ModalAlta({ colaboradores, alCerrar, alGuardar, inicial }: Props) {
   const { colaboradores: servicio } = useServicios();
-  const [f, setF] = useState<FormularioAlta>(formularioVacio);
+  const [f, setF] = useState<FormularioAlta>(() => ({ ...formularioVacio(), ...inicial }));
   const [paso, setPaso] = useState(0);
   const [intentados, setIntentados] = useState<ReadonlySet<number>>(new Set());
   const [sucio, setSucio] = useState(false);

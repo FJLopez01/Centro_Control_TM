@@ -5,7 +5,7 @@
 import {
   COORDINACION_PROPIA,
   GRADO_POR_GENERO,
-  PLAZAS_PREDETERMINADAS,
+  plazasAutorizadas,
   PUESTOS,
   PUESTO_SUBGERENTE_MAQUINISTAS,
   coordinacion,
@@ -113,7 +113,7 @@ export function infoPlaza(clave: string, colaboradores: readonly Colaborador[]):
   if (puesto.tipo === 't') opciones = ['A1', 'A2'];
   if (puesto.tipo === 'm' || puesto.tipo === 'q') {
     const mayor = Math.max(0, ...Object.keys(ocupadas).map((k) => Number.parseInt(k.slice(1), 10) || 0));
-    const total = Math.max(PLAZAS_PREDETERMINADAS, mayor + 1);
+    const total = Math.max(plazasAutorizadas(puesto), mayor);
     opciones = Array.from({ length: total }, (_, i) => `A${i + 1}`);
   }
   const unica = puesto.tipo === 'u';

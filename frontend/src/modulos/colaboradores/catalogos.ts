@@ -142,6 +142,53 @@ export const PUESTOS: Readonly<Record<string, Puesto>> = construido.puestos;
 /** Puestos de cada dirección en orden jerárquico (para el selector del organigrama). */
 export const ARBOL_PUESTOS: Readonly<Record<DireccionId, readonly string[]>> = construido.arbol;
 
+/** Plazas autorizadas de los puestos multiplaza; los demás usan PLAZAS_PREDETERMINADAS. */
+const CAPACIDAD_PLAZAS: Readonly<Record<string, number>> = { p_atp: 8, p_maq: 10, p_epl: 3 };
+
+/** Plazas autorizadas de un puesto: 1 titular único, 2 para A1 y A2, o las definidas para multiplaza. */
+export function plazasAutorizadas(p: Puesto): number {
+  if (p.tipo === 'u') return 1;
+  if (p.tipo === 't') return 2;
+  return CAPACIDAD_PLAZAS[p.clave] ?? PLAZAS_PREDETERMINADAS;
+}
+
+export type TipoNodo = 'raiz' | 'dir' | 'ger' | 'sub' | 'pu';
+
+/** Nodo del organigrama: unidad (con su puesto titular) o puesto de una subgerencia. */
+export interface NodoOrganigrama {
+  readonly id: string;
+  readonly tipo: TipoNodo;
+  /** Nombre de la unidad o del puesto. */
+  readonly nombre: string;
+  readonly corto: string;
+  readonly numero: string;
+  /** Clave en PUESTOS del titular de la unidad o del propio puesto. */
+  readonly puesto: string;
+  readonly padre: string;
+  readonly hijos: readonly string[];
+}
+
+function construirOrganigrama(): Record<string, NodoOrganigrama> {
+  const n: Record<string, NodoOrganigrama> = {};
+  const [raiz, ...dirs] = ESTRUCTURA;
+  if (!raiz) return n;
+  n[raiz.id] = { id: raiz.id, tipo: 'raiz', nombre: raiz.nombre, corto: raiz.corto, numero: raiz.numero, puesto: raiz.titular?.[0] ?? raiz.id, padre: '', hijos: dirs.map((d) => d.id) };
+  for (const d of dirs) {
+    n[d.id] = { id: d.id, tipo: 'dir', nombre: d.nombre, corto: d.corto, numero: d.numero, puesto: `${d.id}_dir`, padre: raiz.id, hijos: d.ger.map((g) => g.k) };
+    for (const g of d.ger) {
+      n[g.k] = { id: g.k, tipo: 'ger', nombre: g.n, corto: '', numero: '', puesto: g.k, padre: d.id, hijos: g.sub.map((x) => x.k) };
+      for (const sb of g.sub) {
+        n[sb.k] = { id: sb.k, tipo: 'sub', nombre: sb.n, corto: '', numero: '', puesto: sb.k, padre: g.k, hijos: sb.pu.map((x) => x[0]) };
+        for (const [clave, nombre] of sb.pu) n[clave] = { id: clave, tipo: 'pu', nombre, corto: '', numero: '', puesto: clave, padre: sb.k, hijos: [] };
+      }
+    }
+  }
+  return n;
+}
+/** Organigrama vigente de la CGOFP indexado por id; la raíz es «cg». */
+export const ORGANIGRAMA: Readonly<Record<string, NodoOrganigrama>> = construirOrganigrama();
+export const RAIZ_ORGANIGRAMA = 'cg';
+
 export const SEDES: readonly Sede[] = ['Cancún', 'Mérida', 'S.F. Campeche', 'Palenque', 'Chetumal'];
 
 export const DENOMINACIONES: readonly Denominacion[] = ['Inspector', 'Admin', 'SAB', 'CGO', 'Maquinista'];
