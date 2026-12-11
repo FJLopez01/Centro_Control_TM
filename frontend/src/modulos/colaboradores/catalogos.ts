@@ -3,7 +3,8 @@
  * Al conectar el API se leerán de catalogo.* y org.*; la forma se conserva.
  */
 
-export type DireccionId = 'cg' | 'dgrt' | 'dppo' | 'dgo';
+/** Id de la unidad de nivel dirección ('cg' para la Coordinación). Abierto: la estructura es editable. */
+export type DireccionId = string;
 /** u = plaza única · t = dos plazas A1/A2 · m = varias plazas · q = varias plazas que reportan a un Subgerente A1/A2 */
 export type TipoPlaza = 'u' | 't' | 'm' | 'q';
 export type Denominacion = 'Inspector' | 'Admin' | 'SAB' | 'CGO' | 'Maquinista';
@@ -27,6 +28,8 @@ export interface Puesto {
   readonly unidad: string;
   readonly denominacion: Denominacion;
   readonly ruta: readonly string[];
+  /** Plazas autorizadas: 1 titular único, 2 para A1 y A2, o las de un multiplaza. */
+  readonly plazas: number;
 }
 
 /** Puesto de Subgerente al que reportan los maquinistas (plazas A1 y A2). */
@@ -103,53 +106,14 @@ const ESTRUCTURA: DirRaw[] = [
   },
 ];
 
-export const DIRECCIONES: readonly Direccion[] = ESTRUCTURA.map(({ id, numero, corto, nombre, color }) => ({ id, numero, corto, nombre, color }));
-
-function construirPuestos() {
-  const puestos: Record<string, Puesto> = {};
-  const arbol = {} as Record<DireccionId, string[]>;
-  const titular = (n: string) => n.replace(/^Dirección de /, 'Director de ');
-  for (const d of ESTRUCTURA) {
-    const filas: string[] = [];
-    const agregar = (p: Puesto) => {
-      puestos[p.clave] = p;
-      filas.push(p.clave);
-    };
-    if (d.titular) {
-      agregar({ clave: d.titular[0], nombre: d.titular[1], tipo: 'u', direccion: d.id, nivel: 0, unidad: 'Titular de la Coordinación', denominacion: 'Admin', ruta: [d.nombre] });
-    } else {
-      agregar({ clave: `${d.id}_dir`, nombre: titular(d.nombre), tipo: 'u', direccion: d.id, nivel: 0, unidad: 'Titular de la Dirección', denominacion: 'Admin', ruta: [d.nombre] });
-    }
-    for (const g of d.ger) {
-      agregar({ clave: g.k, nombre: g.n.replace(/^Gerencia de /, 'Gerente de '), tipo: 'u', direccion: d.id, nivel: 1, unidad: g.n, denominacion: 'Admin', ruta: [d.nombre, g.n] });
-      for (const s of g.sub) {
-        agregar({
-          clave: s.k, nombre: s.n.replace(/^Subgerencia de /, 'Subgerente de '), tipo: s.dos ? 't' : 'u', direccion: d.id, nivel: 2,
-          unidad: s.n, denominacion: s.dos ? 'Maquinista' : 'Admin', ruta: [d.nombre, g.n, s.n],
-        });
-        for (const [clave, nombre, tipo, denominacion] of s.pu) {
-          agregar({ clave, nombre, tipo, direccion: d.id, nivel: 3, unidad: 'Puesto de la subgerencia', denominacion, ruta: [d.nombre, g.n, s.n] });
-        }
-      }
-    }
-    arbol[d.id] = filas;
-  }
-  return { puestos, arbol };
-}
-
-const construido = construirPuestos();
-export const PUESTOS: Readonly<Record<string, Puesto>> = construido.puestos;
-/** Puestos de cada dirección en orden jerárquico (para el selector del organigrama). */
-export const ARBOL_PUESTOS: Readonly<Record<DireccionId, readonly string[]>> = construido.arbol;
-
 /** Plazas autorizadas de los puestos multiplaza; los demás usan PLAZAS_PREDETERMINADAS. */
 const CAPACIDAD_PLAZAS: Readonly<Record<string, number>> = { p_atp: 8, p_maq: 10, p_epl: 3 };
+/** Máximo de plazas de un puesto (la BD acepta códigos A1 … A99). */
+export const MAXIMO_PLAZAS = 99;
 
-/** Plazas autorizadas de un puesto: 1 titular único, 2 para A1 y A2, o las definidas para multiplaza. */
+/** Plazas autorizadas de un puesto. */
 export function plazasAutorizadas(p: Puesto): number {
-  if (p.tipo === 'u') return 1;
-  if (p.tipo === 't') return 2;
-  return CAPACIDAD_PLAZAS[p.clave] ?? PLAZAS_PREDETERMINADAS;
+  return p.plazas;
 }
 
 export type TipoNodo = 'raiz' | 'dir' | 'ger' | 'sub' | 'pu';
@@ -160,34 +124,114 @@ export interface NodoOrganigrama {
   readonly tipo: TipoNodo;
   /** Nombre de la unidad o del puesto. */
   readonly nombre: string;
+  /** Nombre corto (direcciones y raíz). */
   readonly corto: string;
   readonly numero: string;
   /** Clave en PUESTOS del titular de la unidad o del propio puesto. */
   readonly puesto: string;
   readonly padre: string;
   readonly hijos: readonly string[];
+  /** Tipo de plaza del titular de la unidad o del puesto. */
+  readonly plaza: TipoPlaza;
+  readonly plazas: number;
+  readonly denominacion: Denominacion;
+  /** Solo la raíz: nombre del puesto de su titular. */
+  readonly titular?: string;
+}
+export type Estructura = Readonly<Record<string, NodoOrganigrama>>;
+
+export const RAIZ_ORGANIGRAMA = 'cg';
+
+/** Titular de una unidad: «Gerencia de X» → «Gerente de X»; sin ese prefijo, «Titular de la X». */
+export function nombreTitular(n: Pick<NodoOrganigrama, 'tipo' | 'nombre' | 'titular'>): string {
+  if (n.tipo === 'raiz') return n.titular ?? n.nombre;
+  const r = { dir: [/^Direcci[oó]n de /i, 'Director de '], ger: [/^Gerencia de /i, 'Gerente de '], sub: [/^Subgerencia de /i, 'Subgerente de '] }[n.tipo as 'dir'];
+  if (!r) return n.nombre;
+  const [prefijo, cargo] = r as [RegExp, string];
+  return prefijo.test(n.nombre) ? n.nombre.replace(prefijo, cargo) : `Titular de la ${n.nombre}`;
 }
 
-function construirOrganigrama(): Record<string, NodoOrganigrama> {
+function estructuraBase(): Record<string, NodoOrganigrama> {
   const n: Record<string, NodoOrganigrama> = {};
   const [raiz, ...dirs] = ESTRUCTURA;
   if (!raiz) return n;
-  n[raiz.id] = { id: raiz.id, tipo: 'raiz', nombre: raiz.nombre, corto: raiz.corto, numero: raiz.numero, puesto: raiz.titular?.[0] ?? raiz.id, padre: '', hijos: dirs.map((d) => d.id) };
+  const unico = { plaza: 'u' as const, plazas: 1, denominacion: 'Admin' as const };
+  n[raiz.id] = { id: raiz.id, tipo: 'raiz', nombre: raiz.nombre, corto: raiz.corto, numero: raiz.numero, puesto: raiz.titular?.[0] ?? raiz.id, padre: '', hijos: dirs.map((d) => d.id), ...unico, titular: raiz.titular?.[1] ?? '' };
   for (const d of dirs) {
-    n[d.id] = { id: d.id, tipo: 'dir', nombre: d.nombre, corto: d.corto, numero: d.numero, puesto: `${d.id}_dir`, padre: raiz.id, hijos: d.ger.map((g) => g.k) };
+    n[d.id] = { id: d.id, tipo: 'dir', nombre: d.nombre, corto: d.corto, numero: d.numero, puesto: `${d.id}_dir`, padre: raiz.id, hijos: d.ger.map((g) => g.k), ...unico };
     for (const g of d.ger) {
-      n[g.k] = { id: g.k, tipo: 'ger', nombre: g.n, corto: '', numero: '', puesto: g.k, padre: d.id, hijos: g.sub.map((x) => x.k) };
+      n[g.k] = { id: g.k, tipo: 'ger', nombre: g.n, corto: '', numero: '', puesto: g.k, padre: d.id, hijos: g.sub.map((x) => x.k), ...unico };
       for (const sb of g.sub) {
-        n[sb.k] = { id: sb.k, tipo: 'sub', nombre: sb.n, corto: '', numero: '', puesto: sb.k, padre: g.k, hijos: sb.pu.map((x) => x[0]) };
-        for (const [clave, nombre] of sb.pu) n[clave] = { id: clave, tipo: 'pu', nombre, corto: '', numero: '', puesto: clave, padre: sb.k, hijos: [] };
+        n[sb.k] = { id: sb.k, tipo: 'sub', nombre: sb.n, corto: '', numero: '', puesto: sb.k, padre: g.k, hijos: sb.pu.map((x) => x[0]), ...(sb.dos ? { plaza: 't', plazas: 2, denominacion: 'Maquinista' } : unico) };
+        for (const [clave, nombre, plaza, denominacion] of sb.pu) {
+          const plazas = plaza === 'u' ? 1 : (CAPACIDAD_PLAZAS[clave] ?? PLAZAS_PREDETERMINADAS);
+          n[clave] = { id: clave, tipo: 'pu', nombre, corto: '', numero: '', puesto: clave, padre: sb.k, hijos: [], plaza, plazas, denominacion };
+        }
       }
     }
   }
   return n;
 }
+/** Estructura de la CGOFP tal como la define el diseño aprobado (antes de cualquier edición). */
+export const ESTRUCTURA_BASE: Estructura = estructuraBase();
+
+const NIVEL: Readonly<Record<TipoNodo, Puesto['nivel']>> = { raiz: 0, dir: 0, ger: 1, sub: 2, pu: 3 };
+const UNIDAD: Readonly<Partial<Record<TipoNodo, string>>> = { raiz: 'Titular de la Coordinación', dir: 'Titular de la Dirección', pu: 'Puesto de la subgerencia' };
+
+/** Deriva puestos, direcciones y el orden de puestos por dirección a partir del árbol. */
+function derivar(e: Estructura) {
+  const puestos: Record<string, Puesto> = {};
+  const arbol: Record<string, string[]> = {};
+  const direcciones: Direccion[] = [];
+  const raiz = e[RAIZ_ORGANIGRAMA];
+  if (!raiz) return { puestos, arbol, direcciones };
+  const visitar = (n: NodoOrganigrama, dir: string, ruta: string[], filas: string[]) => {
+    const r = n.tipo === 'pu' ? ruta : [...ruta, n.nombre];
+    puestos[n.puesto] = {
+      clave: n.puesto, nombre: nombreTitular(n), tipo: n.plaza, direccion: dir, nivel: NIVEL[n.tipo],
+      unidad: UNIDAD[n.tipo] ?? n.nombre, denominacion: n.denominacion, ruta: r, plazas: n.plazas,
+    };
+    filas.push(n.puesto);
+    if (n.tipo !== 'raiz') n.hijos.forEach((h) => e[h] && visitar(e[h], dir, r, filas));
+  };
+  direcciones.push({ id: raiz.id, numero: raiz.numero, corto: raiz.corto, nombre: raiz.nombre, color: 'var(--color-dir-cg)' });
+  visitar(raiz, raiz.id, [], (arbol[raiz.id] = []));
+  for (const id of raiz.hijos) {
+    const d = e[id];
+    if (!d) continue;
+    direcciones.push({ id, numero: d.numero, corto: d.corto, nombre: d.nombre, color: Number(d.numero) <= 3 ? `var(--color-dir-${d.numero})` : '#F2B33D' });
+    visitar(d, id, [], (arbol[id] = []));
+  }
+  return { puestos, arbol, direcciones };
+}
+
+// shortcut: los catálogos son módulos que se reemplazan en sitio al guardar la estructura; con el API pasarán a un contexto.
+const puestos: Record<string, Puesto> = {};
+const arbolPuestos: Record<string, readonly string[]> = {};
+const direcciones: Direccion[] = [];
+const organigrama: Record<string, NodoOrganigrama> = {};
+
+export const PUESTOS: Readonly<Record<string, Puesto>> = puestos;
+/** Puestos de cada dirección en orden jerárquico (para el selector de puesto). */
+export const ARBOL_PUESTOS: Readonly<Record<DireccionId, readonly string[]>> = arbolPuestos;
+export const DIRECCIONES: readonly Direccion[] = direcciones;
 /** Organigrama vigente de la CGOFP indexado por id; la raíz es «cg». */
-export const ORGANIGRAMA: Readonly<Record<string, NodoOrganigrama>> = construirOrganigrama();
-export const RAIZ_ORGANIGRAMA = 'cg';
+export const ORGANIGRAMA: Estructura = organigrama;
+
+/** Sustituye la estructura vigente (null vuelve a la base) y reconstruye los catálogos derivados. */
+export function aplicarEstructura(e: Estructura | null): void {
+  const nueva = e ?? ESTRUCTURA_BASE;
+  const d = derivar(nueva);
+  const reemplazar = <T,>(destino: Record<string, T>, origen: Readonly<Record<string, T>>) => {
+    for (const k of Object.keys(destino)) delete destino[k];
+    Object.assign(destino, origen);
+  };
+  reemplazar(organigrama, nueva);
+  reemplazar(puestos, d.puestos);
+  reemplazar(arbolPuestos, d.arbol);
+  direcciones.splice(0, direcciones.length, ...d.direcciones);
+}
+aplicarEstructura(null);
 
 export const SEDES: readonly Sede[] = ['Cancún', 'Mérida', 'S.F. Campeche', 'Palenque', 'Chetumal'];
 

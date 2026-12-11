@@ -18,7 +18,7 @@ export function PasoOrganizacion({ f, errores, cambiar, colaboradores }: PropsPa
   const externo = Boolean(f.coordinacion) && !propio;
   const co = coordinacion(f.coordinacion);
   const info = f.puesto ? infoPlaza(f.puesto, colaboradores) : null;
-  const arbol = propio && f.direccion ? ARBOL_PUESTOS[f.direccion] : [];
+  const arbol = propio && f.direccion ? (ARBOL_PUESTOS[f.direccion] ?? []) : [];
   const subgerentes = info?.puesto.tipo === 'q' ? subgerentesMaquinistas(colaboradores) : null;
   const tipoVinculo = vinculo(f.coordinacion);
 

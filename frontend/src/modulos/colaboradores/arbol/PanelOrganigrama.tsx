@@ -1,5 +1,5 @@
 import { ChevronRight, X } from 'lucide-react';
-import { COLOR_DENOMINACION, PUESTOS, RAIZ_ORGANIGRAMA } from '../catalogos';
+import { COLOR_DENOMINACION, RAIZ_ORGANIGRAMA } from '../catalogos';
 import { iniciales, nombreCompleto } from '../reglas';
 import {
   TIPO_NODO,
@@ -106,9 +106,8 @@ function Detalle({ arbol, ocupantes, id, reducido, alElegir, alAbrirExpediente, 
   const tipo = tipoPlaza(n);
   const pl = plazasDe(n, ocupantes);
   const esUnidad = n.tipo !== 'pu' && n.tipo !== 'raiz';
-  const puesto = PUESTOS[n.puesto];
-  const den = puesto?.denominacion;
-  const [fondo, texto] = den ? COLOR_DENOMINACION[den] : ['#17161A', '#fff'];
+  const den = n.denominacion;
+  const [fondo, texto] = COLOR_DENOMINACION[den];
   const ruta = rutaDe(arbol, id);
   const vinculo = vinculacion(arbol, id, ocupantes);
   const st = estadistica(arbol, id, ocupantes);
@@ -144,7 +143,7 @@ function Detalle({ arbol, ocupantes, id, reducido, alElegir, alAbrirExpediente, 
       )}
       <div className="og-p-bd">
         <span className={`og-bdg lg ${tipo === 'u' ? 'u' : tipo === 'q' ? 'q' : 'm'}`}>{etiquetaTipo}</span>
-        {n.tipo === 'pu' && den && (
+        {n.tipo === 'pu' && (
           <span className="cr-den" style={{ background: fondo, color: texto }}>
             {den}
           </span>

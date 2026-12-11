@@ -3,11 +3,11 @@
  * búsqueda y filtro por tipo de plaza, y vinculación de maquinistas con los
  * Subgerentes A1 y A2. Funciones puras sobre el árbol del catálogo.
  */
-import { PUESTOS, RAIZ_ORGANIGRAMA, plazasAutorizadas, type NodoOrganigrama } from './catalogos';
+import { RAIZ_ORGANIGRAMA, nombreTitular, type Estructura, type NodoOrganigrama } from './catalogos';
 import { normalizar } from './reglas';
 import type { Colaborador } from './tipos';
 
-export type Arbol = Readonly<Record<string, NodoOrganigrama>>;
+export type Arbol = Estructura;
 export type FiltroPlaza = '' | 'u' | 'm' | 'vac';
 
 export const FILTROS_PLAZA: readonly { valor: FiltroPlaza; etiqueta: string }[] = [
@@ -40,7 +40,7 @@ export function ocupantesPorPuesto(colaboradores: readonly Colaborador[]): Map<s
 
 /** Tipo de plaza del nodo (el de su puesto titular o el del propio puesto). */
 export function tipoPlaza(n: NodoOrganigrama) {
-  return PUESTOS[n.puesto]?.tipo ?? 'u';
+  return n.plaza;
 }
 
 export interface Plazas {
@@ -53,15 +53,14 @@ export interface Plazas {
 
 /** Reparte a los ocupantes en sus plazas; quien no tenga una plaza válida toma la primera libre. */
 export function plazasDe(n: NodoOrganigrama, ocupantes: ReadonlyMap<string, readonly Colaborador[]>): Plazas {
-  const p = PUESTOS[n.puesto];
   const lista = ocupantes.get(n.puesto) ?? [];
-  const tipo = p?.tipo ?? 'u';
+  const tipo = n.plaza;
   let codigos: string[];
   if (tipo === 'u') codigos = ['U'];
   else if (tipo === 't') codigos = ['A1', 'A2'];
   else {
     const mayor = Math.max(0, ...lista.map((c) => (/^A\d+$/.test(c.plaza) ? Number.parseInt(c.plaza.slice(1), 10) : 0)));
-    const total = Math.max(p ? plazasAutorizadas(p) : 1, mayor);
+    const total = Math.max(n.plazas, mayor);
     codigos = Array.from({ length: total }, (_, i) => `A${i + 1}`);
   }
   const por: Record<string, Colaborador> = {};
@@ -100,7 +99,7 @@ export function estadistica(arbol: Arbol, id: string, ocupantes: ReadonlyMap<str
 
 /** Nombre del titular de una unidad: «Gerencia de X» → «Gerente de X». */
 export function titularDe(n: NodoOrganigrama): string {
-  return PUESTOS[n.puesto]?.nombre ?? n.nombre;
+  return nombreTitular(n);
 }
 
 export interface Coincidencias {

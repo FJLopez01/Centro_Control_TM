@@ -15,7 +15,7 @@ interface Props {
 /** Dirección, puesto del organigrama con reglas de plaza única y multiplaza, sede, fecha y motivo. */
 export function FormPuesto({ c, f, errores, colaboradores, cambiar }: Props) {
   const propio = c.coordinacion === COORDINACION_PROPIA;
-  const arbol = propio && f.direccion ? ARBOL_PUESTOS[f.direccion] : [];
+  const arbol = propio && f.direccion ? (ARBOL_PUESTOS[f.direccion] ?? []) : [];
   const info = propio && f.puesto ? plazaParaMovimiento(f.puesto, c, colaboradores) : null;
   const subgerentes = info?.puesto.tipo === 'q' ? subgerentesMaquinistas(colaboradores) : null;
 

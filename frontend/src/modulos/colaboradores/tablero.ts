@@ -24,7 +24,10 @@ export const NOMBRE_DIMENSION: Readonly<Record<DimensionTablero, string>> = {
 
 /** Valores posibles por dimensión, en el orden en que se muestran. */
 export const VALORES: Readonly<Record<DimensionTablero, readonly string[]>> = {
-  direccion: DIRECCIONES.map((d) => d.id),
+  // La estructura es editable: las direcciones se leen al momento.
+  get direccion() {
+    return DIRECCIONES.map((d) => d.id);
+  },
   sede: SEDES,
   genero: ['F', 'M'],
   contrato: ['Estructural', 'Eventual'],
