@@ -85,7 +85,13 @@ La carpeta `Base de Datos/` (padrón real) está excluida del repositorio y nunc
   - El selector de plazas del alta ofrece las plazas autorizadas del puesto (o más, si ya hay alguien registrado en una plaza mayor).
   - Vista completa o por dirección; búsqueda por unidad o titular (sin distinguir acentos) que conserva la ruta jerárquica, y filtro por tipo de plaza o con vacantes. Vista, dirección, búsqueda, filtro y nodo elegido viven en la URL.
   - El panel muestra el resumen de la estructura o el detalle del nodo: ruta, plazas autorizadas, ocupadas y vacantes, ocupantes (abren su expediente) y la vinculación de maquinistas. Una plaza vacante abre el alta con el puesto y la plaza ya elegidos.
-  - La edición de la estructura (modo administrador del prototipo) todavía no está implementada.
+  - **Administrar estructura:** la edición se hace sobre un borrador; nada cambia hasta confirmar «Revisar y guardar» (con casilla de confirmación y la lista de cambios con su impacto).
+    - Renombrar unidades y puestos (el titular se deriva: «Gerencia de X» → «Gerente de X»), nombre corto de las direcciones y nombre del puesto del Coordinador.
+    - Cambiar un puesto entre titular único y multiplaza, y sus plazas autorizadas (2 a 99, códigos A1 … A99). No se puede volver de titular único un puesto con más de una plaza ocupada ni bajar de la plaza ocupada más alta; los maquinistas conservan sus plazas vinculadas.
+    - Agregar direcciones (numeración consecutiva), gerencias, subgerencias y puestos dentro de una unidad existente o creando también la unidad superior; lo agregado se puede quitar del borrador.
+    - Nombres de al menos 4 caracteres y sin repetir en el mismo nivel; las direcciones requieren nombre corto.
+    - Al guardar, el organigrama, el selector de puestos del alta y los expedientes usan la nueva estructura, y quien cambia de tipo de plaza queda en la plaza que le corresponde (única o A1…).
+    - Salir de la sección o cerrar la pestaña con cambios sin guardar pide confirmación.
 
 ### 02 · Vacaciones y portal del colaborador
 
@@ -136,7 +142,7 @@ Para la base de datos, consulta `db/migraciones/README.md`. La conexión se toma
 - [x] Colaboradores · Movimientos: información, puesto, comisión y baja con bitácora
 - [x] Colaboradores · Dashboard con indicadores y filtros cruzados
 - [x] Colaboradores · Organigrama de consulta
-- [ ] Colaboradores · Edición de la estructura del organigrama
+- [x] Colaboradores · Edición de la estructura del organigrama
 - [ ] Vacaciones · Calendario, Vacacionista, Solicitudes, Carga masiva, Documentos y Configuración
 - [ ] Portal del colaborador
 - [ ] Incidencias · Bitácora, Expedientes y Avisos de cruce
