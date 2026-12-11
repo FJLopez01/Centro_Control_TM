@@ -4,6 +4,7 @@
  * se reemplaza por la del API (FastAPI + PostgreSQL) sin tocar componentes.
  */
 import type { ModuloId } from '../config/modulos';
+import type { Estructura } from '../modulos/colaboradores/catalogos';
 import type { CapturaMovimiento, Movimiento } from '../modulos/colaboradores/reglasMovimientos';
 import type { Colaborador, FormularioAlta } from '../modulos/colaboradores/tipos';
 
@@ -63,6 +64,10 @@ export type ResultadoMovimiento =
   | { readonly ok: true; readonly colaborador: Colaborador; readonly movimiento: Movimiento }
   | { readonly ok: false; readonly mensaje: string };
 
+export type ResultadoEstructura =
+  | { readonly ok: true; readonly colaboradores: readonly Colaborador[] }
+  | { readonly ok: false; readonly mensaje: string };
+
 export interface ServicioColaboradores {
   listar(): Promise<readonly Colaborador[]>;
   /** Registra el alta. Las reglas se validan también del lado del servidor. */
@@ -71,6 +76,8 @@ export interface ServicioColaboradores {
   aplicarMovimiento(id: string, movimiento: CapturaMovimiento): Promise<ResultadoMovimiento>;
   /** Bitácora completa, más reciente primero. */
   listarMovimientos(): Promise<readonly Movimiento[]>;
+  /** Guarda la estructura orgánica editada y reubica a quien cambie de plaza; devuelve la plantilla actualizada. */
+  guardarEstructura(estructura: Estructura): Promise<ResultadoEstructura>;
 }
 
 export interface Servicios {

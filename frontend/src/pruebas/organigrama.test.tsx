@@ -46,6 +46,37 @@ describe('Organigrama', () => {
     expect(await screen.findByText('Subgerencia de Control de Maquinistas')).toBeInTheDocument();
   });
 
+  it('edita la estructura en un borrador, pide confirmar y guarda los cambios', async () => {
+    const { enrutador } = montarEn('/colaboradores/organigrama');
+    const u = userEvent.setup();
+    await screen.findByRole('region', { name: 'Organigrama de la CGOFP' });
+
+    await u.click(screen.getByRole('button', { name: 'Administrar estructura' }));
+    await u.click(screen.getByRole('button', { name: /^1\.2\s*Gerencia/ }));
+    const nombre = screen.getByRole('textbox', { name: 'Nombre de la gerencia' });
+    await u.clear(nombre);
+    await u.type(nombre, 'Gerencia de Supervisión');
+    expect(screen.getByText('1 cambio en el borrador')).toBeInTheDocument();
+    expect(screen.getByText(/Gerente de Supervisión/)).toBeInTheDocument();
+
+    // Salir de la página con cambios pide confirmación y se puede cancelar.
+    await u.click(screen.getByRole('link', { name: 'Dashboard' }));
+    expect(await screen.findByRole('alertdialog', { name: 'Tienes 1 cambio sin guardar' })).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'Seguir editando' }));
+    expect(enrutador.state.location.pathname).toBe('/colaboradores/organigrama');
+
+    await u.click(screen.getByRole('button', { name: 'Revisar y guardar' }));
+    await u.click(screen.getByRole('button', { name: 'Guardar 1 cambio' }));
+    expect(screen.getByText('Marca la confirmación para guardar.')).toBeInTheDocument();
+    await u.click(screen.getByRole('checkbox'));
+    await u.click(screen.getByRole('button', { name: 'Guardar 1 cambio' }));
+
+    expect(await screen.findByText('Estructura orgánica actualizada · 1 cambio guardado')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Administrar estructura' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('heading', { name: 'Gerencia de Supervisión' })).toBeInTheDocument();
+    expect(localStorage.getItem('cgofp.organigrama.estructura')).toContain('Gerencia de Supervisión');
+  });
+
   it('ignora valores desconocidos de la URL', async () => {
     montarEn('/colaboradores/organigrama?plaza=zzz&nodo=nada');
     await screen.findByRole('region', { name: 'Organigrama de la CGOFP' });

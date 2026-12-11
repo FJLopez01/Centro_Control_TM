@@ -1,13 +1,17 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { ChevronDown, ChevronsDownUp, ChevronsUpDown, Search, X } from 'lucide-react';
+import { ChevronDown, ChevronsDownUp, ChevronsUpDown, PenLine, Plus, Search, X } from 'lucide-react';
 import { Aviso } from '../../componentes/Aviso';
 import { useTituloDocumento } from '../../componentes/TituloDocumento';
 import { useMenosMovimiento, useTemporizadores } from '../../utilidades/movimiento';
-import { ORGANIGRAMA, PUESTOS, RAIZ_ORGANIGRAMA, type NodoOrganigrama } from './catalogos';
+import { PUESTOS, RAIZ_ORGANIGRAMA, nombreTitular, type NodoOrganigrama } from './catalogos';
 import { Expediente } from './Expediente';
 import { ModalAlta } from './alta/ModalAlta';
-import { NodoGerencia, Quien, clasesNodo, hijosVisibles, type ContextoArbol } from './arbol/NodosArbol';
+import { ConfirmarEstructura } from './arbol/ConfirmarEstructura';
+import { EditorNodo, InicioEdicion } from './arbol/EditorNodo';
+import { ModalAgregar } from './arbol/ModalAgregar';
+import { Marcas, NodoGerencia, Quien, clasesNodo, hijosVisibles, type ContextoArbol } from './arbol/NodosArbol';
+import { useEdicionEstructura } from './arbol/useEdicionEstructura';
 import { PanelOrganigrama } from './arbol/PanelOrganigrama';
 import {
   COLOR_DIRECCION_ORGANIGRAMA,
@@ -30,17 +34,14 @@ import './organigrama.css';
 const PARAM = { vista: 'vista', direccion: 'dir', busqueda: 'q', plaza: 'plaza', nodo: 'nodo' } as const;
 type Param = keyof typeof PARAM;
 
-const ARBOL = ORGANIGRAMA;
-const DIRECCIONES_ARBOL = ARBOL[RAIZ_ORGANIGRAMA]?.hijos ?? [];
 const MODOS = [
   { valor: 'full', etiqueta: 'Organigrama completo' },
   { valor: 'dir', etiqueta: 'Por dirección' },
 ] as const;
-const RAMAS = Object.values(ARBOL).filter((n) => n.tipo !== 'pu');
 
 export function Organigrama() {
   useTituloDocumento('Organigrama · Colaboradores');
-  const { estado, reintentar, agregar } = useColaboradores();
+  const { estado, reintentar, agregar, sustituir } = useColaboradores();
   const [params, setParams] = useSearchParams();
   const navegar = useNavigate();
   const reducido = useMenosMovimiento();
@@ -51,20 +52,37 @@ export function Organigrama() {
   const [alta, setAlta] = useState<Partial<FormularioAlta> | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
 
+  const lista = useMemo(() => (estado.fase === 'listo' ? estado.lista : []), [estado]);
+  const ocupantes = useMemo(() => ocupantesPorPuesto(lista), [lista]);
+  const nodoParam = params.get(PARAM.nodo);
+
+  function avisar(texto: string) {
+    setAviso(texto);
+    despues(3800, () => setAviso((a) => (a === texto ? null : a)));
+  }
+  const edicion = useEdicionEstructura({
+    ocupantes,
+    seleccionado: nodoParam,
+    elegir: (id) => elegir(id, false),
+    abrir: (ids) => setAbiertos((a) => ({ ...a, ...Object.fromEntries(ids.map((k) => [k, true])) })),
+    avisar,
+    alGuardar: sustituir,
+  });
+  /** En modo edición el árbol muestra el borrador. */
+  const ARBOL = edicion.borrador ?? edicion.vigente;
+  const DIRECCIONES_ARBOL = ARBOL[RAIZ_ORGANIGRAMA]?.hijos ?? [];
+
   const modoDir = params.get(PARAM.vista) === 'dir';
   const dirParam = params.get(PARAM.direccion) ?? '';
   const direccion = DIRECCIONES_ARBOL.includes(dirParam) ? dirParam : (DIRECCIONES_ARBOL[0] ?? '');
   const busqueda = params.get(PARAM.busqueda) ?? '';
   const plazaParam = params.get(PARAM.plaza) ?? '';
   const filtro: FiltroPlaza = FILTROS_PLAZA.some((f) => f.valor === plazaParam) ? (plazaParam as FiltroPlaza) : '';
-  const nodoParam = params.get(PARAM.nodo);
   const seleccionado = nodoParam && ARBOL[nodoParam] ? nodoParam : null;
 
-  const lista = useMemo(() => (estado.fase === 'listo' ? estado.lista : []), [estado]);
-  const ocupantes = useMemo(() => ocupantesPorPuesto(lista), [lista]);
-  const coincidencias = useMemo(() => buscarEnOrganigrama(ARBOL, busqueda, filtro, ocupantes), [busqueda, filtro, ocupantes]);
+  const coincidencias = useMemo(() => buscarEnOrganigrama(ARBOL, busqueda, filtro, ocupantes), [ARBOL, busqueda, filtro, ocupantes]);
   const filtrando = coincidencias !== null;
-  const total = useMemo(() => estadistica(ARBOL, RAIZ_ORGANIGRAMA, ocupantes), [ocupantes]);
+  const total = useMemo(() => estadistica(ARBOL, RAIZ_ORGANIGRAMA, ocupantes), [ARBOL, ocupantes]);
 
   function cambiar(cambios: Partial<Record<Param, string>>) {
     setParams(
@@ -80,8 +98,8 @@ export function Organigrama() {
     );
   }
 
-  /** Al elegir un nodo se abren sus ancestros; si está en otra dirección, el selector la sigue. */
-  function elegir(id: string | null) {
+  /** Al elegir un nodo se abren sus ancestros; si está en otra dirección, el selector la sigue. Fuera de edición, un segundo clic lo cierra. */
+  function elegir(id: string | null, alternarSeleccion = !edicion.activo) {
     if (!id) return cambiar({ nodo: '' });
     const ancestros: Record<string, boolean> = {};
     let p = ARBOL[ARBOL[id]?.padre ?? ''];
@@ -91,7 +109,10 @@ export function Organigrama() {
     }
     setAbiertos((a) => ({ ...a, ...ancestros }));
     const d = direccionDe(ARBOL, id);
-    cambiar({ nodo: seleccionado === id ? '' : id, ...(modoDir && d ? { direccion: d } : {}) });
+    const cerrar = alternarSeleccion && seleccionado === id;
+    // Al elegir se limpian búsqueda y filtro si ocultarían el nodo.
+    const oculto = coincidencias && !coincidencias.visibles.has(id);
+    cambiar({ nodo: cerrar ? '' : id, ...(modoDir && d ? { direccion: d } : {}), ...(oculto ? { busqueda: '', plaza: '' } : {}) });
     // En pantallas angostas el panel queda debajo del árbol: se lleva a la vista.
     if (seleccionado !== id && window.matchMedia?.('(max-width: 1180px)').matches) {
       despues(60, () => document.querySelector('.og-panel')?.scrollIntoView?.({ block: 'start', behavior: reducido ? 'auto' : 'smooth' }));
@@ -108,7 +129,7 @@ export function Organigrama() {
     const n = ARBOL[id];
     if (n) setAbiertos((a) => ({ ...a, [id]: !abierto(n) }));
   };
-  const todas = (v: boolean) => setAbiertos(Object.fromEntries(RAMAS.map((n) => [n.id, v])));
+  const todas = (v: boolean) => setAbiertos(Object.fromEntries(Object.values(ARBOL).filter((n) => n.tipo !== 'pu').map((n) => [n.id, v])));
 
   let orden = 0;
   const contexto: ContextoArbol = {
@@ -120,7 +141,8 @@ export function Organigrama() {
     resaltado: null,
     abierto,
     alternar,
-    elegir,
+    elegir: (id) => elegir(id),
+    edicion: edicion.activo ? { cambios: Object.fromEntries(edicion.cambios.map((c) => [c.id, c.clase])), errores: edicion.erroresVisibles, agregar: edicion.abrirAgregar } : null,
     retraso: () => (reducido ? '0s' : `${(Math.min(++orden, 30) * 0.018).toFixed(3)}s`),
   };
 
@@ -144,9 +166,15 @@ export function Organigrama() {
   function alGuardar(c: Colaborador) {
     agregar(c);
     setAlta(null);
-    setAviso(`${c.nombre.split(' ')[0]} ${c.apellidoPaterno} ocupa ahora la plaza${c.plaza ? ` ${c.plaza}` : ' única'}`);
-    despues(4200, () => setAviso(null));
+    avisar(`${c.nombre.split(' ')[0]} ${c.apellidoPaterno} ocupa ahora la plaza${c.plaza ? ` ${c.plaza}` : ' única'}`);
   }
+
+  const errN = Object.keys(edicion.errores).length;
+  const textoBanner = errN && edicion.cambios.length
+    ? `${errN} ${errN === 1 ? 'nombre por corregir' : 'nombres por corregir'} antes de guardar`
+    : edicion.cambios.length
+      ? 'Nada se aplica a la estructura vigente hasta que confirmes.'
+      : 'Selecciona un nodo para editarlo o agrega una unidad nueva.';
 
   const colaboradorExpediente = expediente ? lista.find((c) => c.id === expediente) : undefined;
   const plRaiz = plazasDe(raiz, ocupantes);
@@ -182,6 +210,12 @@ export function Organigrama() {
               <ChevronsDownUp size={16} strokeWidth={2.2} aria-hidden="true" />
             </button>
           </div>
+          <button className={`og-adm${edicion.activo ? ' on' : ''}`} type="button" aria-pressed={edicion.activo} onClick={() => (edicion.activo ? edicion.salir() : edicion.entrar())} disabled={estado.fase !== 'listo'}>
+            <span className="og-adm-k" aria-hidden="true">
+              <PenLine size={15} strokeWidth={2.4} />
+            </span>
+            {edicion.activo ? 'Salir de edición' : 'Administrar estructura'}
+          </button>
         </div>
         {modoDir && (
           <div className="og-dpick" role="tablist" aria-label="Elegir dirección">
@@ -238,6 +272,44 @@ export function Organigrama() {
           </span>
         </div>
       </section>
+
+      {edicion.activo && (
+        <section className={`og-banner${Object.keys(edicion.erroresVisibles).length && edicion.cambios.length ? ' warn' : ''}`} aria-live="polite" aria-label="Modo edición de la estructura">
+          <span className="og-bn-k">
+            <i aria-hidden="true" />
+            Modo edición
+          </span>
+          <div className="og-bn-t">
+            <b>{edicion.cambios.length ? `${edicion.cambios.length} ${edicion.cambios.length === 1 ? 'cambio en el borrador' : 'cambios en el borrador'}` : 'Borrador sin cambios'}</b>
+            <span>{textoBanner}</span>
+          </div>
+          <div className="og-bn-chips">
+            {edicion.cambios.slice(0, 4).map((c) => (
+              <button key={`${c.id}-${c.clase}`} className={`og-cc ${c.clase}`} type="button" onClick={() => elegir(c.id, false)}>
+                <small>{c.etiqueta}</small>
+                {ARBOL[c.id]?.tipo === 'raiz' ? 'Coordinación' : (ARBOL[c.id]?.nombre ?? c.texto)}
+              </button>
+            ))}
+            {edicion.cambios.length > 4 && <span className="og-cc more">+{edicion.cambios.length - 4}</span>}
+          </div>
+          <div className="og-bn-act">
+            <button className="pill-btn og-w" type="button" onClick={() => edicion.abrirAgregar()}>
+              <Plus size={15} strokeWidth={2.6} aria-hidden="true" className="mr-1.5" />
+              Agregar unidad o puesto
+            </button>
+            {edicion.cambios.length > 0 && (
+              <>
+                <button className="pill-btn og-gw" type="button" onClick={edicion.pedirDescartar}>
+                  Descartar
+                </button>
+                <button className="pill-btn og-am" type="button" onClick={edicion.revisar}>
+                  Revisar y guardar
+                </button>
+              </>
+            )}
+          </div>
+        </section>
+      )}
 
       {estado.fase === 'cargando' && (
         <section className="og-wrap all" aria-busy="true" aria-label="Cargando organigrama">
@@ -296,19 +368,20 @@ export function Organigrama() {
       )}
 
       {estado.fase === 'listo' && !vacio && (
-        <section className={`og-wrap ${modoDir ? 'iso' : 'all'}`} aria-label="Organigrama de la CGOFP">
+        <section className={`og-wrap ${edicion.activo ? 'adm ' : ''}${modoDir ? 'iso' : 'all'}`} aria-label="Organigrama de la CGOFP">
           <div className="og-canvas">
             <div className={`og-root ${clasesNodo(raiz, contexto, true)}${modoDir ? ' compact' : ''}`}>
               <button className="og-root-b" type="button" aria-pressed={seleccionado === raiz.id} onClick={() => elegir(raiz.id)}>
                 <span className="og-root-k">
                   Titular · <em>Titular único</em>
                 </span>
-                <span className="og-root-n disp">{PUESTOS[raiz.puesto]?.nombre ?? raiz.nombre}</span>
+                <span className="og-root-n disp">{nombreTitular(raiz)}</span>
                 <Quien c={plRaiz.por.U} tam="" />
               </button>
               <span className="og-root-st num">
                 {total.puestos} puestos · {total.ocupadas}/{total.autorizadas} plazas
               </span>
+              <Marcas n={raiz} x={contexto} oscuro />
             </div>
 
             <div className={`og-dirs ${modoDir ? 'iso' : 'all'}${dirsVisibles.length === 1 ? ' one' : ''}`}>
@@ -333,6 +406,7 @@ export function Organigrama() {
                         <span className="og-dh-st num">
                           {st.puestos} puestos · {st.ocupadas}/{st.autorizadas} plazas
                         </span>
+                        <Marcas n={d} x={contexto} />
                         <button className="og-chev" type="button" aria-expanded={ab} aria-label={`Mostrar u ocultar ${d.corto}`} onClick={() => alternar(id)}>
                           <ChevronDown size={16} strokeWidth={2.4} aria-hidden="true" />
                         </button>
@@ -357,6 +431,24 @@ export function Organigrama() {
               })}
             </div>
           </div>
+          {edicion.borrador ? (
+            <aside className="og-panel" aria-live="polite" aria-label="Editor de la estructura">
+              {seleccionado ? (
+                <EditorNodo
+                  borrador={edicion.borrador}
+                  vigente={edicion.vigente}
+                  ocupantes={ocupantes}
+                  id={seleccionado}
+                  error={edicion.erroresVisibles[seleccionado] ?? ''}
+                  errorPlazas={edicion.errorPlazas?.id === seleccionado ? edicion.errorPlazas.mensaje : ''}
+                  reducido={reducido}
+                  acciones={edicion.acciones}
+                />
+              ) : (
+                <InicioEdicion sinCambios={!edicion.cambios.length} alAgregar={() => edicion.abrirAgregar()} />
+              )}
+            </aside>
+          ) : (
           <PanelOrganigrama
             arbol={ARBOL}
             ocupantes={ocupantes}
@@ -367,11 +459,37 @@ export function Organigrama() {
             alRegistrar={registrar}
             alVerDirectorio={(q) => navegar(`/colaboradores/directorio?${new URLSearchParams({ q })}`)}
           />
+          )}
         </section>
       )}
 
       {colaboradorExpediente && <Expediente colaborador={colaboradorExpediente} alCerrar={() => setExpediente(null)} />}
       {alta && <ModalAlta colaboradores={lista} inicial={alta} alCerrar={() => setAlta(null)} alGuardar={alGuardar} />}
+      {edicion.borrador && edicion.captura && (
+        <ModalAgregar
+          borrador={edicion.borrador}
+          vigente={edicion.vigente}
+          captura={edicion.captura}
+          alCambiar={edicion.cambiarCaptura}
+          alCerrar={edicion.cerrarAgregar}
+          alEnviar={edicion.enviarAgregar}
+        />
+      )}
+      {edicion.confirmacion && (
+        <ConfirmarEstructura
+          tipo={edicion.confirmacion}
+          cambios={edicion.cambios}
+          confirmado={edicion.confirmado}
+          mostrarFaltaConfirmar={edicion.faltaConfirmar}
+          guardando={edicion.guardando}
+          error={edicion.errorGuardar}
+          alConfirmar={edicion.alternarConfirmado}
+          alCancelar={edicion.cancelarConfirmacion}
+          alGuardar={() => void edicion.guardar()}
+          alDescartar={edicion.descartar}
+          alRevisar={edicion.revisar}
+        />
+      )}
       {aviso && <Aviso texto={aviso} />}
     </>
   );

@@ -1,6 +1,7 @@
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Plus } from 'lucide-react';
 import type { NodoOrganigrama } from '../catalogos';
 import { iniciales } from '../reglas';
+import { HIJO, NOMBRE_TIPO } from '../reglasEstructura';
 import { plazasDe, tipoPlaza } from '../reglasOrganigrama';
 import type { Colaborador } from '../tipos';
 
@@ -16,6 +17,32 @@ export interface ContextoArbol {
   readonly alternar: (id: string) => void;
   readonly elegir: (id: string) => void;
   readonly retraso: () => string;
+  /** Solo en modo edición: cambios y errores del borrador, y la acción de agregar dentro de una unidad. */
+  readonly edicion: {
+    readonly cambios: Readonly<Record<string, 'new' | 'ren' | 'kind'>>;
+    readonly errores: Readonly<Record<string, string>>;
+    readonly agregar: (padre: string) => void;
+  } | null;
+}
+
+/** Etiquetas de cambio y error del borrador, y el botón para agregar dentro de la unidad. */
+export function Marcas({ n, x, oscuro = false }: { readonly n: NodoOrganigrama; readonly x: ContextoArbol; readonly oscuro?: boolean }) {
+  const e = x.edicion;
+  if (!e) return null;
+  const cambio = e.cambios[n.id];
+  const hijo = HIJO[n.tipo];
+  const etiqueta = hijo ? `Agregar ${NOMBRE_TIPO[hijo].toLowerCase()} en ${n.tipo === 'raiz' ? 'la Coordinación' : n.nombre}` : '';
+  return (
+    <>
+      {cambio && <span className={`og-tag ${cambio}`}>{cambio === 'new' ? 'Nuevo' : 'Editado'}</span>}
+      {e.errores[n.id] && <span className="og-tag err">Revisar</span>}
+      {hijo && (
+        <button className={`og-add${oscuro ? ' on-dark' : ''}`} type="button" aria-label={etiqueta} title={etiqueta} onClick={() => e.agregar(n.id)}>
+          <Plus size={14} strokeWidth={2.8} aria-hidden="true" />
+        </button>
+      )}
+    </>
+  );
 }
 
 const corto = (c: Colaborador) => `${c.nombre.split(' ')[0]} ${c.apellidoPaterno}`;
@@ -29,6 +56,9 @@ export function clasesNodo(n: NodoOrganigrama, x: ContextoArbol, abierto: boolea
     x.resaltado === n.id ? 'flash' : '',
     abierto ? 'open' : '',
     tipoPlaza(n) === 'u' ? '' : 'multi',
+    x.edicion?.cambios[n.id] ? `chg-${x.edicion.cambios[n.id]}` : '',
+    x.edicion?.errores[n.id] ? 'err' : '',
+    x.edicion ? 'adm' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -84,6 +114,7 @@ function FilaPuesto({ n, x }: { readonly n: NodoOrganigrama; readonly x: Context
               </span>
             </>
           )}
+          <Marcas n={n} x={x} />
         </span>
       </button>
     </li>
@@ -116,6 +147,11 @@ function NodoSub({ n, num, x }: { readonly n: NodoOrganigrama; readonly num: str
             )}
           </span>
         </button>
+        {x.edicion && (
+          <span className="og-nx">
+            <Marcas n={n} x={x} />
+          </span>
+        )}
       </div>
       <div className={`og-kids${abierto ? ' open' : ''}`}>
         <div className="og-kin">
@@ -150,6 +186,11 @@ export function NodoGerencia({ n, num, x }: { readonly n: NodoOrganigrama; reado
             <Quien c={pl.por.U} />
           </span>
         </button>
+        {x.edicion && (
+          <span className="og-nx">
+            <Marcas n={n} x={x} />
+          </span>
+        )}
       </div>
       <div className={`og-kids${abierto ? ' open' : ''}`}>
         <div className="og-kin">

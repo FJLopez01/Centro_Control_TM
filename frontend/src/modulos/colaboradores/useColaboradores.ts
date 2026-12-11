@@ -38,5 +38,8 @@ export function useColaboradores() {
     setEstado((e) => (e.fase === 'listo' ? { fase: 'listo', lista: e.lista.map((x) => (x.id === c.id ? c : x)) } : e));
   }, []);
 
-  return { estado, reintentar, agregar, reemplazar };
+  /** Sustituye la plantilla completa (p. ej. tras guardar la estructura, que reubica plazas). */
+  const sustituir = useCallback((lista: readonly Colaborador[]) => setEstado({ fase: 'listo', lista }), []);
+
+  return { estado, reintentar, agregar, reemplazar, sustituir };
 }

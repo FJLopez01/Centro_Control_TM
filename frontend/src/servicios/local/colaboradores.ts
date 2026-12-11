@@ -3,7 +3,9 @@
  * Genera una plantilla sintética (nombres, CURP y RFC inventados con formato válido) y guarda
  * las altas en el navegador. Se reemplaza por el API sin tocar la interfaz.
  */
-import { DOCUMENTOS, PUESTOS, type Denominacion, type DireccionId, type Sede } from '../../modulos/colaboradores/catalogos';
+import { DOCUMENTOS, PUESTOS, RAIZ_ORGANIGRAMA, aplicarEstructura, type Denominacion, type DireccionId, type Estructura, type Sede } from '../../modulos/colaboradores/catalogos';
+import { ocupantesPorPuesto } from '../../modulos/colaboradores/reglasOrganigrama';
+import { erroresBorrador, reubicaciones } from '../../modulos/colaboradores/reglasEstructura';
 import { sumarDias } from '../../modulos/colaboradores/comisiones';
 import {
   aplicarMovimiento,
@@ -19,7 +21,7 @@ import {
 import { fechaCorta } from '../../utilidades/formato';
 import { colaboradorDesdeAlta, hoyIso, normalizar, validarPaso } from '../../modulos/colaboradores/reglas';
 import type { Colaborador, FormularioAlta } from '../../modulos/colaboradores/tipos';
-import type { ResultadoAlta, ResultadoMovimiento, ServicioColaboradores } from '../contratos';
+import type { ResultadoAlta, ResultadoEstructura, ResultadoMovimiento, ServicioColaboradores } from '../contratos';
 import { escribirJson, leerJson } from './almacen';
 
 const CLAVE_ALTAS = 'cgofp.colaboradores.altas';
@@ -27,6 +29,8 @@ const CLAVE_ALTAS = 'cgofp.colaboradores.altas';
 const CLAVE_CAMBIOS = 'cgofp.colaboradores.cambios';
 /** Movimientos registrados en este navegador (más reciente primero). */
 const CLAVE_MOVIMIENTOS = 'cgofp.colaboradores.bitacora';
+/** Estructura orgánica editada (si no existe, rige la del catálogo). */
+const CLAVE_ESTRUCTURA = 'cgofp.organigrama.estructura';
 
 type Spec =
   | [puesto: string, plaza: string, sede: Sede, estatus: 'act' | 'baja', genero: 'F' | 'M', reportaA?: 'A1' | 'A2']
@@ -190,6 +194,7 @@ export function sembrarBitacora(lista: readonly Colaborador[], hoy: string, usua
 export type UsuarioActual = () => string;
 
 export function crearColaboradoresLocal(usuarioActual: UsuarioActual = () => 'Sistema', ahora: () => Date = () => new Date()): ServicioColaboradores {
+  aplicarEstructura(leerJson<Estructura>('local', CLAVE_ESTRUCTURA));
   const hoy = hoyIso(ahora());
   const base = sembrarComisiones(generarPlantilla(), hoy);
   const bitacoraBase = sembrarBitacora(base, hoy, 'Elena Ruiz');
@@ -238,6 +243,21 @@ export function crearColaboradoresLocal(usuarioActual: UsuarioActual = () => 'Si
     },
     async listarMovimientos() {
       return ordenarBitacora([...(leerJson<Movimiento[]>('local', CLAVE_MOVIMIENTOS) ?? []), ...bitacoraBase]);
+    },
+    async guardarEstructura(estructura: Estructura): Promise<ResultadoEstructura> {
+      const enlazada = Object.values(estructura).every((n) => (n.id === RAIZ_ORGANIGRAMA ? !n.padre : estructura[n.padre]?.hijos.includes(n.id)));
+      if (!estructura[RAIZ_ORGANIGRAMA] || !enlazada) return { ok: false, mensaje: 'La estructura no es válida: cada elemento debe depender de su unidad superior.' };
+      const error = Object.values(erroresBorrador(estructura))[0];
+      if (error) return { ok: false, mensaje: error };
+      const actuales = todos();
+      const movidos = reubicaciones(actuales, estructura, ocupantesPorPuesto(actuales));
+      escribirJson('local', CLAVE_ESTRUCTURA, estructura);
+      aplicarEstructura(estructura);
+      if (movidos.length) {
+        const cambios = leerJson<Record<string, Colaborador>>('local', CLAVE_CAMBIOS) ?? {};
+        escribirJson('local', CLAVE_CAMBIOS, { ...cambios, ...Object.fromEntries(movidos.map((c) => [c.id, c])) });
+      }
+      return { ok: true, colaboradores: todos() };
     },
   };
 }
