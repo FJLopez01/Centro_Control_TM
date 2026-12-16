@@ -21,6 +21,7 @@ import {
   type EstadoSolicitud,
   type EventoSolicitud,
   type LicenciaMedica,
+  type NuevoPeriodo,
   type PeriodoVacaciones,
   type ProgramaVacaciones,
   type SolicitudCambio,
@@ -29,6 +30,7 @@ import type { ServicioColaboradores, ServicioVacaciones } from '../contratos';
 import { escribirJson, leerJson } from './almacen';
 
 const CLAVE_SOLICITUDES = 'cgofp.vacaciones.solicitudes';
+const CLAVE_PERIODOS = 'cgofp.vacaciones.periodos';
 /** Quién registra las solicitudes sembradas. */
 const REGISTRO_SEMILLA = 'Enlace Administrativo de la CGOFP';
 const MOTIVOS = [
@@ -145,7 +147,8 @@ function conCambios(base: ProgramaVacaciones): ProgramaVacaciones {
   const nuevas = Object.values(guardadas).filter((g) => !base.solicitudes.some((x) => x.id === g.id));
   const solicitudes = [...nuevas.reverse(), ...base.solicitudes.map((x) => guardadas[x.id] ?? x)];
   const m = mapaInhabiles(base.inhabiles);
-  const periodos = base.periodos.map((p) => {
+  const importados = leerJson<PeriodoVacaciones[]>('local', CLAVE_PERIODOS) ?? [];
+  const periodos = [...base.periodos, ...importados].map((p) => {
     const f = solicitudes.find((x) => x.estado === 'fir' && x.periodo === p.id && x.inicio !== p.inicio);
     return f ? { ...p, inicio: tramo(f.inicio, p.dias, m)[0], solicitud: f.folio } : p;
   });
@@ -185,6 +188,17 @@ export function crearVacacionesLocal(colaboradores: ServicioColaboradores, ahora
           { texto: `Registrada por ${n.registro} · ${n.turno}`, fecha: hoy },
         ],
       });
+    },
+
+    async importarPeriodos(lista: readonly NuevoPeriodo[]) {
+      const vigentes = new Set((await colaboradores.listar()).filter((c) => c.estatus === 'act' || c.estatus === 'com').map((c) => c.id));
+      for (const n of lista) {
+        if (!vigentes.has(n.colaborador) || (n.dias !== 5 && n.dias !== 10) || !/^\d{4}-\d{2}-\d{2}$/.test(n.inicio)) throw new Error('Hay periodos que no se pueden importar.');
+      }
+      const t = Date.now();
+      const nuevos: PeriodoVacaciones[] = lista.map((n, i) => ({ id: `u${t}_${i}`, colaborador: n.colaborador, inicio: n.inicio, dias: n.dias, solicitud: '' }));
+      escribirJson('local', CLAVE_PERIODOS, [...(leerJson<PeriodoVacaciones[]>('local', CLAVE_PERIODOS) ?? []), ...nuevos]);
+      return nuevos.length;
     },
 
     async resolverSolicitud(id, r) {

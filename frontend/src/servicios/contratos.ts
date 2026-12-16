@@ -6,7 +6,7 @@
 import type { ModuloId } from '../config/modulos';
 import type { Estructura } from '../modulos/colaboradores/catalogos';
 import type { CapturaMovimiento, Movimiento } from '../modulos/colaboradores/reglasMovimientos';
-import type { NuevaSolicitud, ProgramaVacaciones, Resolucion, SolicitudCambio } from '../modulos/vacaciones/tipos';
+import type { NuevaSolicitud, NuevoPeriodo, ProgramaVacaciones, Resolucion, SolicitudCambio } from '../modulos/vacaciones/tipos';
 import type { Colaborador, FormularioAlta } from '../modulos/colaboradores/tipos';
 
 export interface Usuario {
@@ -88,6 +88,8 @@ export interface ServicioVacaciones {
   registrarSolicitud(n: NuevaSolicitud): Promise<SolicitudCambio>;
   /** Aprueba o rechaza (Director) o firma (Coordinación); la firma mueve el periodo. */
   resolverSolicitud(id: string, r: Resolucion): Promise<SolicitudCambio>;
+  /** Agrega al programa los periodos ya validados de una Carga masiva; devuelve cuántos guardó. */
+  importarPeriodos(lista: readonly NuevoPeriodo[]): Promise<number>;
 }
 
 export interface Servicios {

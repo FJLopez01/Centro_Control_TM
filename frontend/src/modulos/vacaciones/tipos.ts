@@ -27,6 +27,13 @@ export interface PeriodoVacaciones {
   readonly solicitud: string;
 }
 
+/** Periodo que entra por la Carga masiva: inicio + días hábiles (5, o 10 si une dos). */
+export interface NuevoPeriodo {
+  readonly colaborador: string;
+  readonly inicio: string;
+  readonly dias: number;
+}
+
 /** pend = con el Director · apr = aprobada, pendiente de firma · rec = rechazada · fir = firmada (aplicada). */
 export type EstadoSolicitud = 'pend' | 'apr' | 'rec' | 'fir';
 
