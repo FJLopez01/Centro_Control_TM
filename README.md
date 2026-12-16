@@ -39,7 +39,7 @@ El frontend consume sus datos a través de una capa de servicios (`frontend/src/
         ├── modulos/
         │   ├── colaboradores/  Directorio, expediente, alta, Comisionados y Movimientos
         │   │   └── movimiento/ Flujo guiado de 3 pasos y formularios por tipo
-        │   └── vacaciones/     Calendario y reglas de periodos, semestres e inhábiles
+        │   └── vacaciones/     Calendario, Vacacionista y reglas de periodos, semestres e inhábiles
         ├── servicios/          Contratos + implementación local
         ├── sesion/             Sesión y rutas protegidas
         ├── componentes/        Piezas reutilizables (diálogo, aviso, capa…)
@@ -110,6 +110,11 @@ La carpeta `Base de Datos/` (padrón real) está excluida del repositorio y nunc
   - El detalle de cada periodo muestra días efectivos y en calendario, su lugar en el semestre («Periodo 3», «Periodos 3 y 4»), el saldo, los festivos que lo alargan y quién más de la Dirección coincide.
   - Un periodo se guarda como inicio + días hábiles; su fin se recorre con fines de semana e inhábiles activos. Un periodo que coincide con licencia médica no descuenta saldo.
   - Catálogo base de inhábiles: art. 74 de la LFT (con lunes móviles) más Jueves y Viernes Santo, 24 y 31 de diciembre por acuerdo interno.
+- **Vacacionista:**
+  - Una fila por colaborador con antigüedad, saldo de cada semestre del año elegido (dos bloques de 5 días: usado, libre, vencido o en licencia), días ocupados, próximas vacaciones y estado.
+  - Estado: «De vacaciones» hoy, «Solicitud pendiente» si tiene un cambio en proceso, «Sin saldo» (o «Sin derecho aún») en el semestre actual, «Con saldo» en otro caso.
+  - Búsqueda por nombre o N.º, filtros por Dirección, Denominación y estado (con conteos), año actual o siguiente y orden por cualquier columna; todo queda en la URL.
+  - El panel del colaborador (`?colaborador=`) muestra días usados del año, semestres, días vencidos, licencias que obligan a reprogramar, periodos y solicitudes; «Ver en el calendario» abre su siguiente periodo.
 - Programan vacaciones los activos y los comisionados recibidos. Mientras no exista el API, el programa, las solicitudes y las licencias médicas son datos de prueba generados localmente.
 - Portal del colaborador: acceso con número de empleado y una contraseña temporal inicial que debe cambiarse en el primer ingreso. El portal será una sección de este mismo sistema.
 
@@ -153,7 +158,8 @@ Para la base de datos, consulta `db/migraciones/README.md`. La conexión se toma
 - [x] Colaboradores · Organigrama de consulta
 - [x] Colaboradores · Edición de la estructura del organigrama
 - [x] Vacaciones · Calendario
-- [ ] Vacaciones · Vacacionista, Solicitudes, Carga masiva, Documentos y Configuración
+- [x] Vacaciones · Vacacionista
+- [ ] Vacaciones · Solicitudes, Carga masiva, Documentos y Configuración
 - [ ] Portal del colaborador
 - [ ] Incidencias · Bitácora, Expedientes y Avisos de cruce
 - [ ] Backend FastAPI y conexión del frontend a la API
