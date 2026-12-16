@@ -39,7 +39,7 @@ El frontend consume sus datos a través de una capa de servicios (`frontend/src/
         ├── modulos/
         │   ├── colaboradores/  Directorio, expediente, alta, Comisionados y Movimientos
         │   │   └── movimiento/ Flujo guiado de 3 pasos y formularios por tipo
-        │   └── vacaciones/     Calendario, Vacacionista y reglas de periodos, semestres e inhábiles
+        │   └── vacaciones/     Calendario, Vacacionista, Solicitudes y reglas de periodos, semestres e inhábiles
         ├── servicios/          Contratos + implementación local
         ├── sesion/             Sesión y rutas protegidas
         ├── componentes/        Piezas reutilizables (diálogo, aviso, capa…)
@@ -115,6 +115,12 @@ La carpeta `Base de Datos/` (padrón real) está excluida del repositorio y nunc
   - Estado: «De vacaciones» hoy, «Solicitud pendiente» si tiene un cambio en proceso, «Sin saldo» (o «Sin derecho aún») en el semestre actual, «Con saldo» en otro caso.
   - Búsqueda por nombre o N.º, filtros por Dirección, Denominación y estado (con conteos), año actual o siguiente y orden por cualquier columna; todo queda en la URL.
   - El panel del colaborador (`?colaborador=`) muestra días usados del año, semestres, días vencidos, licencias que obligan a reprogramar, periodos y solicitudes; «Ver en el calendario» abre su siguiente periodo.
+- **Solicitudes:**
+  - Registro interno: el personal administrativo captura la solicitud que el colaborador entregó por escrito, por correo institucional o en ventanilla (colaborador, periodo futuro, nuevo inicio, motivo de al menos 10 caracteres y fecha de recepción). El nuevo periodo conserva sus días hábiles y su inicio se recorre al siguiente día hábil. Un periodo con un cambio en proceso no admite otro.
+  - Ruta: el Director de la Dirección aprueba o rechaza (con motivo); la Coordinación de la CGOFP firma, y aprueba los de la Coordinación General. Solo la firma mueve el periodo en el calendario y el saldo.
+  - Alertas preventivas: tamaño distinto de 5 o 10 días hábiles, cruce o cambio de semestre, saldo insuficiente (contando lo que se libera), menos de 6 meses de antigüedad, licencia médica, empalme con otro periodo propio y traslape con compañeros de la misma Dirección y sede (3 o más: cobertura en riesgo). Aprobar o firmar con alertas pide confirmar que se revisaron.
+  - «Viendo como» simula cada rol (Registro, Directores y Coordinación) mientras no existan permisos por usuario. Los responsables se toman de los titulares de la plantilla.
+  - Etapa, rol, búsqueda, Dirección y la solicitud abierta (`?folio=`) quedan en la URL. Mientras no exista el API, los cambios se guardan en este navegador sobre los datos de prueba.
 - Programan vacaciones los activos y los comisionados recibidos. Mientras no exista el API, el programa, las solicitudes y las licencias médicas son datos de prueba generados localmente.
 - Portal del colaborador: acceso con número de empleado y una contraseña temporal inicial que debe cambiarse en el primer ingreso. El portal será una sección de este mismo sistema.
 
@@ -159,7 +165,8 @@ Para la base de datos, consulta `db/migraciones/README.md`. La conexión se toma
 - [x] Colaboradores · Edición de la estructura del organigrama
 - [x] Vacaciones · Calendario
 - [x] Vacaciones · Vacacionista
-- [ ] Vacaciones · Solicitudes, Carga masiva, Documentos y Configuración
+- [x] Vacaciones · Solicitudes
+- [ ] Vacaciones · Carga masiva, Documentos y Configuración
 - [ ] Portal del colaborador
 - [ ] Incidencias · Bitácora, Expedientes y Avisos de cruce
 - [ ] Backend FastAPI y conexión del frontend a la API
