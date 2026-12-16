@@ -1,7 +1,7 @@
 /* Componentes compartidos de la Línea C. Crecerá con cada módulo. */
 
 /* Bloque de sección aún sin implementar (estado honesto, sin datos simulados) */
-.pend {
+.sec-pend {
   position: relative;
   overflow: hidden;
   display: flex;
@@ -13,7 +13,7 @@
   color: #fff;
   animation: cUp 0.9s var(--ease-salida) both;
 }
-.pend::after {
+.sec-pend::after {
   content: '';
   position: absolute;
   right: -90px;
@@ -25,14 +25,14 @@
   opacity: 0.5;
   pointer-events: none;
 }
-.pend-k {
+.sec-pend-k {
   font-size: 12.5px;
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--mod) 45%, #fff);
 }
-.pend h2 {
+.sec-pend h2 {
   margin: 0;
   font-family: var(--font-disp);
   font-size: clamp(32px, 4vw, 54px);
@@ -41,14 +41,14 @@
   letter-spacing: -0.03em;
   max-width: 720px;
 }
-.pend p {
+.sec-pend p {
   margin: 0;
   font-size: 16px;
   line-height: 1.55;
   color: rgba(255, 255, 255, 0.82);
   max-width: 620px;
 }
-.pend ul {
+.sec-pend ul {
   margin: 8px 0 0;
   padding: 0;
   list-style: none;
@@ -56,7 +56,7 @@
   flex-wrap: wrap;
   gap: 6px;
 }
-.pend li {
+.sec-pend li {
   font-size: 12.5px;
   font-weight: 600;
   border: 1px solid rgba(255, 255, 255, 0.24);

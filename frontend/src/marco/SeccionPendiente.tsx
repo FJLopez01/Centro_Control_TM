@@ -8,8 +8,8 @@ import { useTituloDocumento } from '../componentes/TituloDocumento';
 export function SeccionPendiente({ modulo, seccion }: { modulo: Modulo; seccion: Seccion }) {
   useTituloDocumento(`${seccion.etiqueta} · ${modulo.nombre}`);
   return (
-    <section className="pend" aria-labelledby={`pend-${seccion.ruta}`}>
-      <span className="pend-k">{seccion.etiqueta} · en implementación</span>
+    <section className="sec-pend" aria-labelledby={`pend-${seccion.ruta}`}>
+      <span className="sec-pend-k">{seccion.etiqueta} · en implementación</span>
       <h2 id={`pend-${seccion.ruta}`}>Se habilita en su bloque de trabajo.</h2>
       <p>
         Llegará con el diseño aprobado de la Línea C y sus reglas de negocio conectadas a la base de datos. Mientras
