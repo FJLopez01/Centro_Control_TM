@@ -39,7 +39,7 @@ El frontend consume sus datos a través de una capa de servicios (`frontend/src/
         ├── modulos/
         │   ├── colaboradores/  Directorio, expediente, alta, Comisionados y Movimientos
         │   │   └── movimiento/ Flujo guiado de 3 pasos y formularios por tipo
-        │   └── vacaciones/     Calendario, Vacacionista, Solicitudes y reglas de periodos, semestres e inhábiles
+        │   └── vacaciones/     Calendario, Vacacionista, Solicitudes, Carga masiva y reglas de periodos, semestres e inhábiles
         ├── servicios/          Contratos + implementación local
         ├── sesion/             Sesión y rutas protegidas
         ├── componentes/        Piezas reutilizables (diálogo, aviso, capa…)
@@ -121,6 +121,11 @@ La carpeta `Base de Datos/` (padrón real) está excluida del repositorio y nunc
   - Alertas preventivas: tamaño distinto de 5 o 10 días hábiles, cruce o cambio de semestre, saldo insuficiente (contando lo que se libera), menos de 6 meses de antigüedad, licencia médica, empalme con otro periodo propio y traslape con compañeros de la misma Dirección y sede (3 o más: cobertura en riesgo). Aprobar o firmar con alertas pide confirmar que se revisaron.
   - «Viendo como» simula cada rol (Registro, Directores y Coordinación) mientras no existan permisos por usuario. Los responsables se toman de los titulares de la plantilla.
   - Etapa, rol, búsqueda, Dirección y la solicitud abierta (`?folio=`) quedan en la URL. Mientras no exista el API, los cambios se guardan en este navegador sobre los datos de prueba.
+- **Carga masiva:**
+  - Archivo `.xlsx` (primera hoja) o `.csv` (coma o punto y coma) con un renglón por colaborador: N.º de empleado, Nombre, Periodo 1 a Periodo 4. El `.xlsx` se lee en el navegador sin dependencias.
+  - Cada celda lleva un rango: `08/02/2027 al 12/02/2027`, `2027-02-08 al 2027-02-12` o `8 al 12 feb 2027`. Para 10 días seguidos se escribe el rango en el Periodo 1 (o 3) y el siguiente se deja vacío o igual; solo se unen 1 + 2 o 3 + 4.
+  - Antes de guardar se revisa cada renglón: N.º en el directorio vigente, N.º repetido, nombre distinto (advertencia), formato y fechas inexistentes, semestre correcto, 5 o 10 días hábiles, empalmes entre sí y con lo ya programado, 6 meses de antigüedad, saldo del semestre y licencias médicas (advertencia). Los festivos se informan y no se descuentan.
+  - Un renglón con error se omite completo; las advertencias se incluyen salvo que se excluyan. Nada se guarda hasta confirmar. Hay una plantilla `.csv` descargable y un archivo de ejemplo con datos de prueba.
 - Programan vacaciones los activos y los comisionados recibidos. Mientras no exista el API, el programa, las solicitudes y las licencias médicas son datos de prueba generados localmente.
 - Portal del colaborador: acceso con número de empleado y una contraseña temporal inicial que debe cambiarse en el primer ingreso. El portal será una sección de este mismo sistema.
 
@@ -166,7 +171,8 @@ Para la base de datos, consulta `db/migraciones/README.md`. La conexión se toma
 - [x] Vacaciones · Calendario
 - [x] Vacaciones · Vacacionista
 - [x] Vacaciones · Solicitudes
-- [ ] Vacaciones · Carga masiva, Documentos y Configuración
+- [x] Vacaciones · Carga masiva
+- [ ] Vacaciones · Documentos y Configuración
 - [ ] Portal del colaborador
 - [ ] Incidencias · Bitácora, Expedientes y Avisos de cruce
 - [ ] Backend FastAPI y conexión del frontend a la API
