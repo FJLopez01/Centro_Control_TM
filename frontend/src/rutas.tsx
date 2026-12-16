@@ -12,6 +12,7 @@ import { Directorio } from './modulos/colaboradores/Directorio';
 import { Movimientos } from './modulos/colaboradores/Movimientos';
 import { Organigrama } from './modulos/colaboradores/Organigrama';
 import { Calendario } from './modulos/vacaciones/Calendario';
+import { Solicitudes } from './modulos/vacaciones/Solicitudes';
 import { Vacacionista } from './modulos/vacaciones/Vacacionista';
 import { RutaProtegida } from './sesion/RutaProtegida';
 
@@ -24,6 +25,7 @@ const PANTALLAS: Readonly<Record<string, ReactElement>> = {
   'colaboradores/organigrama': <Organigrama />,
   'vacaciones/calendario': <Calendario />,
   'vacaciones/vacacionista': <Vacacionista />,
+  'vacaciones/solicitudes': <Solicitudes />,
 };
 
 /**
