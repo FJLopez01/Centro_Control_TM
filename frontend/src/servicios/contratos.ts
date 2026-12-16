@@ -6,6 +6,7 @@
 import type { ModuloId } from '../config/modulos';
 import type { Estructura } from '../modulos/colaboradores/catalogos';
 import type { CapturaMovimiento, Movimiento } from '../modulos/colaboradores/reglasMovimientos';
+import type { ProgramaVacaciones } from '../modulos/vacaciones/tipos';
 import type { Colaborador, FormularioAlta } from '../modulos/colaboradores/tipos';
 
 export interface Usuario {
@@ -80,8 +81,14 @@ export interface ServicioColaboradores {
   guardarEstructura(estructura: Estructura): Promise<ResultadoEstructura>;
 }
 
+export interface ServicioVacaciones {
+  /** Periodos programados, solicitudes de cambio, días inhábiles y licencias médicas vigentes. */
+  programa(): Promise<ProgramaVacaciones>;
+}
+
 export interface Servicios {
   readonly acceso: ServicioAcceso;
   readonly resumen: ServicioResumen;
   readonly colaboradores: ServicioColaboradores;
+  readonly vacaciones: ServicioVacaciones;
 }
