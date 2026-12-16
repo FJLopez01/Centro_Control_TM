@@ -1,5 +1,5 @@
 /*
- * Módulo 02 · Vacaciones — Calendario.
+ * Módulo 02 · Vacaciones — Calendario y Vacacionista.
  * Trasladado del tablero aprobado VacacionesC (Línea C). Todo va bajo .vac para no
  * alterar los componentes compartidos de Colaboradores (colaboradores.css).
  */
@@ -8,6 +8,7 @@
 @keyframes vPulse{0%,100%{opacity:1}50%{opacity:.4}}
 @keyframes vSlide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
 .vac .og-av{flex:none;width:28px;height:28px;border-radius:50%;background:#0F7B62;color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;letter-spacing:.02em}
+.vac .og-tip{margin:0;font-size:12.5px;line-height:1.5;color:#6B6670}
 .vac .pill-btn.go{background:#0F7B62}
 .vac .pill-btn.go:hover{background:#0A5C49}
 .vac .x-btn.lt{background:rgba(255,255,255,.18);color:#fff}
@@ -152,6 +153,16 @@
 .vac .yr-d.today{box-shadow:0 0 0 2px #0F7B62}
 .vac .yr-d.pad{visibility:hidden;pointer-events:none}
 .vac .yr-pk{font-size:11px;color:#6B6670}
+.vac .vs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;position:relative;z-index:1}
+.vac .vs-t{border-radius:26px;padding:18px 20px;background:#fff;display:flex;flex-direction:column;gap:4px;animation:vIn .6s cubic-bezier(.16,1,.3,1) both}
+.vac .vs-t b{font-size:44px;font-weight:800;line-height:.9;letter-spacing:-.04em}
+.vac .vs-t span{font-size:12.5px;color:#5E5A63}
+.vac .vs-t.on{background:#0F7B62;color:#fff}
+.vac .vs-t.on span{color:rgba(255,255,255,.8)}
+.vac .vs-t.pend{background:#FBEBCB}
+.vac .vs-t.sin{background:#F8E3DE}
+.vac .vs-t.tot{background:#17161A;color:#fff}
+.vac .vs-t.tot span{color:rgba(255,255,255,.7)}
 .vac .ve{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;border-radius:999px;padding:5px 10px;white-space:nowrap}
 .vac .ve::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .vac .ve.on{background:#DDF1EA;color:#0A5C49}
@@ -168,6 +179,37 @@
 .vac .ve-f button.sin i{background:#C63D24}
 .vac .ve-f button.ok i{background:#C9C5BE}
 .vac .ve-f button.all i{background:conic-gradient(#0F7B62 0 30%,#F2B33D 0 55%,#C63D24 0 75%,#C9C5BE 0)}
+.vac .dx-st button.on{background:#fff;color:#17161A}
+.vac .vt{position:relative;z-index:1;display:flex;flex-direction:column;gap:4px}
+.vac .vt-h,.vac .vt-r{display:grid;grid-template-columns:72px minmax(200px,1.6fr) minmax(150px,1.2fr) 100px 110px 140px 80px minmax(140px,1fr) 150px;gap:14px;align-items:center}
+.vac .vt-h{padding:0 16px 4px;position:sticky;top:96px;z-index:3}
+.vac .vt-hc{font:inherit;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B6670;border:0;background:transparent;text-align:left;padding:6px 0;cursor:pointer;display:flex;align-items:center;gap:6px;border-radius:8px}
+.vac .vt-hc:hover{color:#17161A}
+.vac .vt-hc i{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid currentColor;opacity:0;transition:opacity .2s,transform .3s}
+.vac .vt-hc.on{color:#0C6E57}
+.vac .vt-hc.on i{opacity:1}
+.vac .vt-hc.asc i{transform:rotate(180deg)}
+.vac .vt-r{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;background:#fff;border-radius:20px;padding:10px 16px;animation:vIn .45s cubic-bezier(.16,1,.3,1) both;transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s}
+.vac .vt-r:hover{transform:translateX(4px);box-shadow:0 20px 34px -26px rgba(23,22,26,.55)}
+.vac .vt-r.sel{box-shadow:0 0 0 2px #0F7B62}
+.vac .vt-r>span{min-width:0}
+.vac .c-num{font-size:13.5px;font-weight:700;color:#47434C}
+.vac .c-name{display:flex;align-items:center;gap:10px}
+.vac .c-name b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vac .c-dir{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#47434C}
+.vac .c-dir i{width:10px;height:10px;border-radius:3px;flex:none}
+.vac .c-den{font-size:13px;font-weight:600}
+.vac .c-ant,.vac .c-prox,.vac .c-disp{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.vac .c-ant small,.vac .c-prox small{font-size:11.5px;color:#6B6670}
+.vac .c-prox b{font-size:13px}
+.vac .c-disp b{font-size:20px;font-weight:800}
+.vac .c-disp small{font-size:12px;color:#6B6670}
+.vac .vt-bar{height:5px;border-radius:999px;background:rgba(23,22,26,.08);overflow:hidden}
+.vac .vt-bar i{display:block;height:100%;background:#0F7B62;border-radius:999px;transform-origin:left;animation:vGrow .8s cubic-bezier(.16,1,.3,1) .2s both}
+.vac .vt-bar.low i{background:#F2B33D}
+.vac .vt-bar.zero i{background:#C63D24}
+.vac .c-ocu{font-size:16px;font-weight:700}
+.vac .vt-sk{height:64px;border-radius:20px}
 .vac .dw{position:fixed;right:12px;top:12px;bottom:12px;z-index:45;width:min(460px,calc(100% - 24px));background:#F7F5F1;border-radius:32px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 60px 120px -40px rgba(0,0,0,.6);animation:cSlide .55s cubic-bezier(.16,1,.3,1) both}
 .vac .dw.wide{width:min(760px,calc(100% - 24px))}
 .vac .dw-band{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 50px 24px;color:#fff}
@@ -197,6 +239,21 @@
 .vac .dw-ci b{font-size:13px}
 .vac .dw-ci small{font-size:11.5px;color:#6B6670}
 .vac .dw-ci em{font-style:normal;font-size:10.5px;font-weight:800;color:#B0341D}
+.vac .vp-ring{display:flex;gap:18px;align-items:center;background:#fff;border-radius:24px;padding:18px}
+.vac .ring{width:128px;height:128px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .6s}
+.vac .ring>div{width:100px;height:100px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.vac .ring b{font-size:38px;font-weight:800;line-height:1}
+.vac .ring small{font-size:11px;color:#6B6670}
+.vac .vp-tx{display:flex;flex-direction:column;gap:4px;font-size:13px;min-width:0}
+.vac .vp-tx>b{font-size:20px}
+.vac .vp-tx small{font-size:11.5px;color:#6B6670}
+.vac .vp-per{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:9px 12px;font-size:13px;animation:vIn .4s both}
+.vac .vp-per em{font-style:normal;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#0A5C49}
+.vac .vp-per.past{opacity:.6}
+.vac .vp-per.past em{color:#6B6670}
+.vac .vp-per.on{box-shadow:inset 0 0 0 2px #0F7B62}
+.vac .vp-req{font:inherit;text-align:left;border:0;cursor:pointer;background:#fff;border-radius:14px;padding:9px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:12.5px;transition:background .2s}
+.vac .vp-req:hover{background:#F0EDE7}
 .vac .alc{display:flex;gap:12px;align-items:flex-start;border-radius:18px;padding:12px 14px;animation:vIn .4s both}
 .vac .alc>i{width:28px;height:28px;flex:none;border-radius:50%;font-style:normal;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
 .vac .alc>div{display:flex;flex-direction:column;gap:2px;font-size:12.5px;line-height:1.45}
@@ -207,14 +264,48 @@
 .vac .alc.warn>i{background:#E0960F}
 .vac .alc.ok{background:#DDF1EA;color:#0A5C49}
 .vac .alc.ok>i{background:#0F7B62}
+.vac .vt-h,.vac .vt-r{grid-template-columns:68px minmax(190px,1.5fr) minmax(140px,1.1fr) 92px 92px 118px 118px 70px minmax(130px,1fr) 138px}
+.vac .c-sem{display:flex;flex-direction:column;gap:3px;font-size:13px;border-radius:12px;padding:5px 8px;margin:-5px -8px;transition:background .25s}
+.vac .c-sem small{font-size:10.5px;font-weight:700;color:#6B6670;min-height:13px}
+.vac .c-sem.due{background:#FFF7E6}
+.vac .c-sem.due small{color:#8A5A00}
+.vac .c-sem.lost small{color:#B0341D}
+.vac .c-sem.closed>span:first-child{opacity:.55}
+.vac .c-sem.nod>span:first-child{color:#75707A}
+.vac .bk{display:flex;gap:4px}
+.vac .bk i{width:22px;height:9px;border-radius:4px;background:#fff;box-shadow:inset 0 0 0 1.5px #C9C5BE;transition:transform .25s}
+.vac .vt-r:hover .bk i{transform:scaleY(1.25)}
+.vac .bk i.on{background:#0F7B62;box-shadow:none}
+.vac .bk i.lic{background:repeating-linear-gradient(135deg,#C63D24 0 3px,#F8E3DE 3px 6px);box-shadow:none}
+.vac .bk i.lost{background:repeating-linear-gradient(135deg,#C9C5BE 0 2px,transparent 2px 5px);box-shadow:none;opacity:.8}
+.vac .bk i.nod{background:transparent;box-shadow:inset 0 0 0 1.5px #E4E2DE}
+.vac .c-ocu{display:flex;flex-direction:column;gap:1px}
+.vac .c-ocu small{font-size:10.5px;color:#6B6670;font-weight:600}
+.vac .v-rule{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:12.5px;font-weight:600;color:#47434C;background:rgba(255,255,255,.55);border-radius:999px;padding:9px 16px;width:fit-content;max-width:100%}
+.vac .v-rule i{width:8px;height:8px;border-radius:50%;background:#0F7B62;flex:none;box-shadow:0 0 0 4px #DDF1EA}
 .vac .wk-bar.lic,.vac .mo-ch.lic{background-image:repeating-linear-gradient(135deg,transparent 0 7px,rgba(198,61,36,.28) 7px 10px);box-shadow:inset 0 0 0 2px #C63D24}
 .vac .mo-pi.lic em::after{content:" · reprogramar";color:#B0341D}
+.vac .vp-per.lic{box-shadow:inset 0 0 0 2px #C63D24}
+.vac .vp-per.lic em{color:#B0341D}
+.vac .vp-sems{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vac .vp-sem{background:#fff;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.vac .vp-sem>b{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5E5A63}
+.vac .vp-sem small{font-size:11px;font-weight:700;color:#6B6670}
+.vac .vp-sem.due{box-shadow:inset 0 0 0 2px #F2B33D}
+.vac .vp-sem.lost small{color:#B0341D}
+.vac .vp-note{margin:0;font-size:12.5px;color:#B0341D;background:#F8E3DE;border-radius:14px;padding:9px 12px}
 @media (max-width:1180px){
-.vac .vk{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vac .vp-sems{grid-template-columns:1fr}
+}
+@media (max-width:1180px){
+.vac .vk,.vac .vs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .vac .yr{grid-template-columns:repeat(3,minmax(0,1fr))}
+.vac .vt-h{display:none}
+.vac .vt-r{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);row-gap:6px}
+.vac .c-num{grid-column:1;grid-row:2}
 }
 @media (max-width:760px){
-.vac .vk{grid-template-columns:1fr 1fr}
+.vac .vk,.vac .vs{grid-template-columns:1fr 1fr}
 .vac .yr{grid-template-columns:repeat(2,minmax(0,1fr))}
 .vac .mo-grid,.vac .mo-dow{gap:3px}
 .vac .mo-c{min-height:74px;padding:5px;border-radius:12px}
@@ -225,13 +316,24 @@
 .vac .wk-d b{font-size:18px}
 .vac .wk-hol,.vac .wk-d em{display:none}
 .vac .cal-t{min-width:0;font-size:15px}
+.vac .vt-r{grid-template-columns:1fr}
 .vac .dw{right:0;top:auto;bottom:0;width:100%;height:92vh;border-radius:28px 28px 0 0}
 .vac .mo-pop{position:fixed;left:12px;right:12px;bottom:12px;top:auto;width:auto}
 }
+.vac .vt-h,.vac .vt-r{grid-template-columns:64px minmax(200px,1.6fr) minmax(130px,1fr) 104px 100px 112px 112px 74px minmax(128px,1fr) 164px;gap:12px}
+.vac .vt-h .vt-hc{font-size:10.5px;font-weight:800;letter-spacing:.07em;line-height:1.25;flex-direction:row;align-items:center;gap:5px}
+.vac .vt-r .c-ant small,.vac .vt-r .c-prox small{white-space:nowrap}
 .vac .cal-hoy{min-height:40px;padding:0 14px}
 .vac .mo-hol{font-size:10.5px}
+.vac .c-name b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2}
 .vac .vk-t.k1 small,.vac .vk-t.k1 span{color:rgba(255,255,255,.94)}
 .vac .mo-ch,.vac .mo-more{min-height:24px}
+@media (max-width:1180px){
+.vac .vt-r{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);row-gap:6px}
+}
+@media (max-width:760px){
+.vac .vt-r{grid-template-columns:1fr}
+}
 
 /* La etiqueta no pasa debajo de la flecha en tarjetas angostas */
 .vac .vk-t small{padding-right:36px}

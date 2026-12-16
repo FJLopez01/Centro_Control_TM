@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generarPlantilla, sembrarComisiones } from '../servicios/local/colaboradores';
 import { sembrarProgramaVacaciones } from '../servicios/local/vacaciones';
 import { construirEventos, desplazar, ventana, visibles } from '../modulos/vacaciones/reglasCalendario';
+import { celdaSemestre, filasVacacionista, mesesAntiguedad, ordenar, textoAntiguedad } from '../modulos/vacaciones/reglasVacacionista';
+import type { Colaborador } from '../modulos/colaboradores/tipos';
 import {
   calcularPeriodos,
   derecho,
@@ -96,5 +98,28 @@ describe('Vacaciones · calendario', () => {
     expect(todos.some((e) => e.estado === 'pend')).toBe(true);
     expect(visibles(eventos, año.a, año.b, { direccion: '', denominacion: '', pendientes: false }).some((e) => e.estado === 'pend')).toBe(false);
     expect(visibles(eventos, año.a, año.b, { direccion: 'dgrt', denominacion: '', pendientes: true }).every((e) => e.persona.direccion === 'dgrt')).toBe(true);
+  });
+});
+
+describe('Vacacionista', () => {
+  const persona = (id: string, fechaIngreso: string) => ({ id, fechaIngreso }) as Colaborador;
+  const per = (colaborador: string, inicio: string, dias: 5 | 10) => ({ id: `${colaborador}-${inicio}`, colaborador, inicio, dias, solicitud: '' });
+
+  it('calcula saldo por semestre, días vencidos, próximo periodo y estado', () => {
+    const m = mapaInhabiles(inhabilesBase(2026));
+    const periodos = calcularPeriodos([per('a', '2026-03-02', 5), per('a', '2026-08-03', 10), per('b', '2026-12-14', 5), per('b', '2027-01-11', 5)], m, []);
+    const [a, b, c] = filasVacacionista([persona('a', '2020-01-01'), persona('b', '2020-01-01'), persona('c', '2026-10-01')], periodos, [], 2026, '2026-12-16');
+    expect([a!.s1.disponibles, a!.s1.perdidos, a!.s2.disponibles, a!.estado]).toEqual([5, 5, 0, 'sin']);
+    expect([b!.estado, b!.proximo?.inicio]).toEqual(['on', '2027-01-11']);
+    expect([c!.s2.derecho, c!.sinDerechoAun, c!.estado]).toEqual([0, true, 'sin']);
+    expect(celdaSemestre(a!.s1, '2026-12-16')).toMatchObject({ nota: '5 vencidos', clase: 'closed lost' });
+    expect(celdaSemestre(b!.s2, '2026-12-16').nota).toBe('Vence 31 dic');
+    expect(ordenar([a!, b!, c!], 'ocu', false).map((f) => f.persona.id)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('cuenta antigüedad en meses completos', () => {
+    expect(mesesAntiguedad('2025-04-02', '2026-12-16')).toBe(20);
+    expect(mesesAntiguedad('2026-11-17', '2026-12-16')).toBe(0);
+    expect(textoAntiguedad(20)).toBe('1 año');
   });
 });

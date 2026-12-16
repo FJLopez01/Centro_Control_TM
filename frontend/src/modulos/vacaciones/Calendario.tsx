@@ -72,7 +72,8 @@ function CalendarioListo({ datos }: { datos: DatosVacaciones }) {
   const navegar = useNavigate();
   const [params, setParams] = useSearchParams();
   const { vista, fecha, filtros } = leerUrl(params, hoy);
-  const [seleccion, setSeleccion] = useState('');
+  // Otras secciones abren el calendario con un periodo ya elegido (?periodo=).
+  const [seleccion, setSeleccion] = useState(() => params.get('periodo') ?? '');
   const [diaAbierto, setDiaAbierto] = useState('');
 
   const todos = useMemo(
@@ -305,7 +306,17 @@ function CalendarioListo({ datos }: { datos: DatosVacaciones }) {
       )}
 
       {elegido && (
-        <PanelPeriodo evento={elegido} eventos={todos} periodos={datos.periodos} inhabiles={datos.inhabiles} hoy={hoy} alCerrar={() => setSeleccion('')} />
+        <PanelPeriodo
+          evento={elegido}
+          eventos={todos}
+          periodos={datos.periodos}
+          inhabiles={datos.inhabiles}
+          hoy={hoy}
+          alCerrar={() => {
+            setSeleccion('');
+            if (params.has('periodo')) cambiar({ periodo: '' });
+          }}
+        />
       )}
     </div>
   );
