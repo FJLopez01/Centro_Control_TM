@@ -11,6 +11,7 @@ import { Dashboard } from './modulos/colaboradores/Dashboard';
 import { Directorio } from './modulos/colaboradores/Directorio';
 import { Movimientos } from './modulos/colaboradores/Movimientos';
 import { Organigrama } from './modulos/colaboradores/Organigrama';
+import { Calendario } from './modulos/vacaciones/Calendario';
 import { RutaProtegida } from './sesion/RutaProtegida';
 
 /** Secciones ya implementadas (módulo/sección). Las demás muestran su estado pendiente. */
@@ -20,6 +21,7 @@ const PANTALLAS: Readonly<Record<string, ReactElement>> = {
   'colaboradores/comisionados': <Comisionados />,
   'colaboradores/movimientos': <Movimientos />,
   'colaboradores/organigrama': <Organigrama />,
+  'vacaciones/calendario': <Calendario />,
 };
 
 /**
