@@ -15,8 +15,28 @@ import {
   tramo,
   type MapaInhabiles,
 } from '../../modulos/vacaciones/reglas';
-import type { EstadoSolicitud, LicenciaMedica, PeriodoVacaciones, ProgramaVacaciones, SolicitudCambio } from '../../modulos/vacaciones/tipos';
+import { titular } from '../../modulos/vacaciones/reglasSolicitudes';
+import {
+  CANALES,
+  type EstadoSolicitud,
+  type EventoSolicitud,
+  type LicenciaMedica,
+  type PeriodoVacaciones,
+  type ProgramaVacaciones,
+  type SolicitudCambio,
+} from '../../modulos/vacaciones/tipos';
 import type { ServicioColaboradores, ServicioVacaciones } from '../contratos';
+import { escribirJson, leerJson } from './almacen';
+
+const CLAVE_SOLICITUDES = 'cgofp.vacaciones.solicitudes';
+/** Quién registra las solicitudes sembradas. */
+const REGISTRO_SEMILLA = 'Enlace Administrativo de la CGOFP';
+const MOTIVOS = [
+  'Cambio de fecha por un compromiso familiar programado con anticipación.',
+  'Atención de un trámite personal que solo puede realizarse en esas fechas.',
+  'Ajuste para no coincidir con el cierre operativo de su área.',
+  'Viaje familiar reprogramado por la aerolínea.',
+];
 
 /**
  * Programa sintético determinista para el año en curso y el siguiente. Datos de prueba:
@@ -91,7 +111,26 @@ export function sembrarProgramaVacaciones(lista: readonly Colaborador[], hoy: st
       if (!r || r[0] <= hoy || semestre(r[0]) !== semestre(p.inicio)) continue;
       usados.add(p.colaborador);
       const folio = `SV-${año}-${String(131 + solicitudes.length).padStart(4, '0')}`;
-      solicitudes.push({ id: `r${solicitudes.length}`, folio, colaborador: p.colaborador, periodo: p.id, inicio: r[0], fin: r[1], estado, fechaSolicitud: sumarDias(hoy, -entero(1, 12)) });
+      const fechaSolicitud = sumarDias(hoy, -entero(2, 12));
+      const canal = CANALES[entero(0, CANALES.length - 1)] ?? 'Escrito firmado';
+      const director = titular(c.direccion, lista), coordinacion = titular('cg', lista);
+      const resuelta = estado === 'pend' ? '' : sumarDias(fechaSolicitud, 1);
+      const firmada = estado === 'fir' ? sumarDias(fechaSolicitud, 2) : '';
+      const historial: EventoSolicitud[] = [
+        { texto: `Solicitud recibida · ${canal}`, fecha: fechaSolicitud },
+        { texto: `Registrada por ${REGISTRO_SEMILLA} · turnada a ${director.nombre}`, fecha: fechaSolicitud },
+      ];
+      if (estado === 'rec') historial.push({ texto: `Rechazada por ${director.nombre} · ${director.cargo}`, fecha: resuelta });
+      if (estado === 'apr' || estado === 'fir') historial.push({ texto: `Aprobada por ${director.nombre} · ${director.cargo}`, fecha: resuelta });
+      if (estado === 'fir') historial.push({ texto: `Firmada por ${coordinacion.nombre} · cambio aplicado`, fecha: firmada });
+      const [oi, of] = tramo(p.inicio, p.dias, m);
+      solicitudes.push({
+        id: `r${solicitudes.length}`, folio, colaborador: p.colaborador, periodo: p.id, inicio: r[0], fin: r[1], estado, fechaSolicitud,
+        canal, motivo: MOTIVOS[entero(0, MOTIVOS.length - 1)] ?? '', registro: REGISTRO_SEMILLA, original: { inicio: oi, fin: of },
+        resolvio: resuelta ? director.nombre : '', fechaResolucion: resuelta,
+        motivoRechazo: estado === 'rec' ? 'Coincide con la cobertura mínima del área en esas fechas.' : '',
+        firmo: firmada ? coordinacion.nombre : '', fechaFirma: firmada, historial,
+      });
       if (estado === 'fir') periodos[periodos.indexOf(p)] = { ...p, inicio: r[0], solicitud: folio };
       break;
     }
@@ -100,10 +139,71 @@ export function sembrarProgramaVacaciones(lista: readonly Colaborador[], hoy: st
   return { periodos, solicitudes, inhabiles, licencias };
 }
 
+/** Aplica sobre la semilla las solicitudes registradas o resueltas en este navegador. */
+function conCambios(base: ProgramaVacaciones): ProgramaVacaciones {
+  const guardadas = leerJson<Record<string, SolicitudCambio>>('local', CLAVE_SOLICITUDES) ?? {};
+  const nuevas = Object.values(guardadas).filter((g) => !base.solicitudes.some((x) => x.id === g.id));
+  const solicitudes = [...nuevas.reverse(), ...base.solicitudes.map((x) => guardadas[x.id] ?? x)];
+  const m = mapaInhabiles(base.inhabiles);
+  const periodos = base.periodos.map((p) => {
+    const f = solicitudes.find((x) => x.estado === 'fir' && x.periodo === p.id && x.inicio !== p.inicio);
+    return f ? { ...p, inicio: tramo(f.inicio, p.dias, m)[0], solicitud: f.folio } : p;
+  });
+  return { ...base, periodos, solicitudes };
+}
+
+function guardar(s: SolicitudCambio): SolicitudCambio {
+  escribirJson('local', CLAVE_SOLICITUDES, { ...(leerJson<Record<string, SolicitudCambio>>('local', CLAVE_SOLICITUDES) ?? {}), [s.id]: s });
+  return s;
+}
+
+// shortcut: los cambios se guardan sobre la semilla del día en localStorage; con el API viven en el servidor.
 export function crearVacacionesLocal(colaboradores: ServicioColaboradores, ahora: () => Date = () => new Date()): ServicioVacaciones {
+  const leer = async () => conCambios(sembrarProgramaVacaciones(await colaboradores.listar(), hoyIso(ahora())));
   return {
-    async programa() {
-      return sembrarProgramaVacaciones(await colaboradores.listar(), hoyIso(ahora()));
+    programa: leer,
+
+    async registrarSolicitud(n) {
+      const prog = await leer();
+      const hoy = hoyIso(ahora());
+      const p = prog.periodos.find((x) => x.id === n.periodo && x.colaborador === n.colaborador);
+      if (!p) throw new Error('El periodo no pertenece al colaborador.');
+      if (prog.solicitudes.some((x) => x.periodo === p.id && (x.estado === 'pend' || x.estado === 'apr'))) throw new Error('El periodo ya tiene un cambio en proceso.');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(n.inicio) || n.inicio <= hoy) throw new Error('Las nuevas fechas deben ser posteriores a hoy.');
+      if (n.motivo.trim().length < 10 || !n.fechaSolicitud || n.fechaSolicitud > hoy) throw new Error('Datos de la solicitud incompletos.');
+      const m = mapaInhabiles(prog.inhabiles);
+      const [inicio, fin] = tramo(n.inicio, p.dias, m);
+      const [oi, of] = tramo(p.inicio, p.dias, m);
+      const año = hoy.slice(0, 4);
+      const ultimo = Math.max(130, ...prog.solicitudes.map((x) => Number(x.folio.split('-').pop()) || 0));
+      return guardar({
+        id: `rn${Date.now()}`, folio: `SV-${año}-${String(ultimo + 1).padStart(4, '0')}`, colaborador: n.colaborador, periodo: p.id,
+        inicio, fin, estado: 'pend', fechaSolicitud: n.fechaSolicitud, canal: n.canal, motivo: n.motivo.trim(), registro: n.registro,
+        original: { inicio: oi, fin: of }, resolvio: '', fechaResolucion: '', motivoRechazo: '', firmo: '', fechaFirma: '',
+        historial: [
+          { texto: `Solicitud recibida · ${n.canal}`, fecha: n.fechaSolicitud },
+          { texto: `Registrada por ${n.registro} · ${n.turno}`, fecha: hoy },
+        ],
+      });
+    },
+
+    async resolverSolicitud(id, r) {
+      const s = (await leer()).solicitudes.find((x) => x.id === id);
+      if (!s) throw new Error('La solicitud no existe.');
+      if (s.estado !== (r.accion === 'fir' ? 'apr' : 'pend')) throw new Error('La solicitud ya no está en esa etapa.');
+      const hoy = hoyIso(ahora());
+      if (r.accion === 'rec' && r.motivo.trim().length < 10) throw new Error('Falta el motivo del rechazo.');
+      const evento: EventoSolicitud = {
+        texto: r.accion === 'fir' ? `Firmada por ${r.quien} · cambio aplicado` : `${r.accion === 'apr' ? 'Aprobada' : 'Rechazada'} por ${r.quien} · ${r.cargo}`,
+        fecha: hoy,
+      };
+      return guardar({
+        ...s,
+        estado: r.accion,
+        ...(r.accion === 'fir' ? { firmo: r.quien, fechaFirma: hoy } : { resolvio: r.quien, fechaResolucion: hoy }),
+        ...(r.accion === 'rec' ? { motivoRechazo: r.motivo.trim() } : {}),
+        historial: [...s.historial, evento],
+      });
     },
   };
 }

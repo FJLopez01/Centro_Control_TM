@@ -30,7 +30,16 @@ export interface PeriodoVacaciones {
 /** pend = con el Director · apr = aprobada, pendiente de firma · rec = rechazada · fir = firmada (aplicada). */
 export type EstadoSolicitud = 'pend' | 'apr' | 'rec' | 'fir';
 
-/** Solicitud de cambio de fechas de un periodo. */
+/** Medio por el que el colaborador entregó la solicitud (el registro es interno). */
+export type CanalSolicitud = 'Escrito firmado' | 'Correo institucional' | 'En ventanilla';
+export const CANALES: readonly CanalSolicitud[] = ['Escrito firmado', 'Correo institucional', 'En ventanilla'];
+
+export interface EventoSolicitud {
+  readonly texto: string;
+  readonly fecha: string;
+}
+
+/** Solicitud de cambio de fechas de un periodo: la aprueba el Director del área y la firma la Coordinación. */
 export interface SolicitudCambio {
   readonly id: string;
   readonly folio: string;
@@ -41,7 +50,38 @@ export interface SolicitudCambio {
   readonly fin: string;
   readonly estado: EstadoSolicitud;
   readonly fechaSolicitud: string;
+  readonly canal: CanalSolicitud;
+  readonly motivo: string;
+  /** Quién la registró. */
+  readonly registro: string;
+  /** Fechas del periodo antes del cambio. */
+  readonly original: { readonly inicio: string; readonly fin: string };
+  /** Director que aprobó o rechazó, y cuándo; vacíos mientras está pendiente. */
+  readonly resolvio: string;
+  readonly fechaResolucion: string;
+  readonly motivoRechazo: string;
+  readonly firmo: string;
+  readonly fechaFirma: string;
+  readonly historial: readonly EventoSolicitud[];
 }
+
+/** Datos que captura el personal administrativo al registrar una solicitud. */
+export interface NuevaSolicitud {
+  readonly colaborador: string;
+  readonly periodo: string;
+  readonly inicio: string;
+  readonly motivo: string;
+  readonly canal: CanalSolicitud;
+  readonly fechaSolicitud: string;
+  readonly registro: string;
+  /** Texto del turno en el historial, p. ej. «turnada a Raúl Medina». */
+  readonly turno: string;
+}
+
+export type Resolucion =
+  | { readonly accion: 'apr'; readonly quien: string; readonly cargo: string }
+  | { readonly accion: 'rec'; readonly quien: string; readonly cargo: string; readonly motivo: string }
+  | { readonly accion: 'fir'; readonly quien: string; readonly cargo: string };
 
 /** Licencia médica registrada en Incidencias: el periodo que coincide se reprograma y no descuenta saldo. */
 export interface LicenciaMedica {
