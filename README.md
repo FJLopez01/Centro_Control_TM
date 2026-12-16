@@ -37,8 +37,9 @@ El frontend consume sus datos a través de una capa de servicios (`frontend/src/
         ├── marco/              Marco común de los módulos y cambio de módulo
         ├── config/modulos.ts   Módulos, secciones y rutas
         ├── modulos/
-        │   └── colaboradores/  Directorio, expediente, alta, Comisionados y Movimientos
-        │       └── movimiento/ Flujo guiado de 3 pasos y formularios por tipo
+        │   ├── colaboradores/  Directorio, expediente, alta, Comisionados y Movimientos
+        │   │   └── movimiento/ Flujo guiado de 3 pasos y formularios por tipo
+        │   └── vacaciones/     Calendario y reglas de periodos, semestres e inhábiles
         ├── servicios/          Contratos + implementación local
         ├── sesion/             Sesión y rutas protegidas
         ├── componentes/        Piezas reutilizables (diálogo, aviso, capa…)
@@ -102,6 +103,14 @@ La carpeta `Base de Datos/` (padrón real) está excluida del repositorio y nunc
 - Fines de semana, feriados de la LFT e inhábiles de la empresa no se descuentan.
 - Una licencia médica que se cruza con vacaciones genera un aviso y permite reprogramar los días afectados.
 - Flujo de solicitudes: aprobación del Director del área y firma del Coordinador General.
+- **Calendario:**
+  - Vistas de semana, mes y año (la semana empieza en lunes) con flechas e «Ir a hoy». La vista, la fecha y los filtros quedan en la URL.
+  - Color por Dirección. Filtros por Dirección (también desde la leyenda) y Denominación. Las nuevas fechas de los cambios en proceso se pueden mostrar u ocultar.
+  - Indicadores: quién está fuera hoy, cambios en proceso (con el Director / por firmar), periodos que coinciden con licencia médica y días del semestre actual aún sin programar.
+  - El detalle de cada periodo muestra días efectivos y en calendario, su lugar en el semestre («Periodo 3», «Periodos 3 y 4»), el saldo, los festivos que lo alargan y quién más de la Dirección coincide.
+  - Un periodo se guarda como inicio + días hábiles; su fin se recorre con fines de semana e inhábiles activos. Un periodo que coincide con licencia médica no descuenta saldo.
+  - Catálogo base de inhábiles: art. 74 de la LFT (con lunes móviles) más Jueves y Viernes Santo, 24 y 31 de diciembre por acuerdo interno.
+- Programan vacaciones los activos y los comisionados recibidos. Mientras no exista el API, el programa, las solicitudes y las licencias médicas son datos de prueba generados localmente.
 - Portal del colaborador: acceso con número de empleado y una contraseña temporal inicial que debe cambiarse en el primer ingreso. El portal será una sección de este mismo sistema.
 
 ### 03 · Incidencias
@@ -143,7 +152,8 @@ Para la base de datos, consulta `db/migraciones/README.md`. La conexión se toma
 - [x] Colaboradores · Dashboard con indicadores y filtros cruzados
 - [x] Colaboradores · Organigrama de consulta
 - [x] Colaboradores · Edición de la estructura del organigrama
-- [ ] Vacaciones · Calendario, Vacacionista, Solicitudes, Carga masiva, Documentos y Configuración
+- [x] Vacaciones · Calendario
+- [ ] Vacaciones · Vacacionista, Solicitudes, Carga masiva, Documentos y Configuración
 - [ ] Portal del colaborador
 - [ ] Incidencias · Bitácora, Expedientes y Avisos de cruce
 - [ ] Backend FastAPI y conexión del frontend a la API
