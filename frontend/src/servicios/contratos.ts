@@ -3,6 +3,7 @@
  * La interfaz solo conoce estas firmas; la implementación local (servicios/local)
  * se reemplaza por la del API (FastAPI + PostgreSQL) sin tocar componentes.
  */
+import type { DatosIncidencias } from '../modulos/incidencias/tipos';
 import type { ModuloId } from '../config/modulos';
 import type { Estructura } from '../modulos/colaboradores/catalogos';
 import type { CapturaMovimiento, Movimiento } from '../modulos/colaboradores/reglasMovimientos';
@@ -94,9 +95,15 @@ export interface ServicioVacaciones {
   guardarInhabiles(lista: readonly DiaInhabil[]): Promise<void>;
 }
 
+export interface ServicioIncidencias {
+  /** Bitácora de incidencias con su PDF y los avisos de cruce de licencia médica con vacaciones. */
+  listar(): Promise<DatosIncidencias>;
+}
+
 export interface Servicios {
   readonly acceso: ServicioAcceso;
   readonly resumen: ServicioResumen;
   readonly colaboradores: ServicioColaboradores;
   readonly vacaciones: ServicioVacaciones;
+  readonly incidencias: ServicioIncidencias;
 }
