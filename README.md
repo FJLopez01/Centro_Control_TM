@@ -148,7 +148,9 @@ La carpeta `Base de Datos/` (padrón real) está excluida del repositorio y nunc
 - **Visor de PDF:** hoja con el cuerpo del documento según su tipo, hojas y zoom, recorrido con ← → por la bitácora filtrada o el expediente de la persona, detalle, historial de la persona y descarga. Mientras no haya backend, el PDF descargado se genera en el navegador con los datos del registro y la leyenda «sin validez oficial».
 - **Aviso de cruce:** cuando una licencia médica se empalma con vacaciones, se notifica para reprogramar. Solo cuentan los días hábiles del empalme. Las licencias médicas son las mismas que usa Vacaciones.
 - **Avisos de cruce:** total pendiente y días hábiles por reprogramar; pestañas Todos, Pendientes de reprogramar y Reprogramación solicitada (en la URL, `?estado=`). Cada aviso muestra la licencia, el periodo, una franja de días con el cruce marcado, el mensaje para el colaborador (`?aviso=`) y el PDF de la licencia. El aviso pasa a «Reprogramación solicitada» cuando el periodo ya tiene una solicitud de cambio en Vacaciones.
-- Mientras no exista el API, la bitácora es un conjunto de datos de prueba generado localmente.
+- **Registro de incidencias en 3 pasos:** «Registrar incidencia» en la Bitácora y «Registrar para esta persona» en Expedientes (empieza en el paso 2). Colaborador → tipo y datos (folio, fechas, motivo, observaciones de al menos 10 caracteres) → documento .PDF obligatorio (se revisa la extensión, el encabezado `%PDF-` y un máximo de 10 MB). Cada paso se valida antes de avanzar y descartar lo capturado pide confirmación.
+- Una licencia médica que cae sobre vacaciones programadas muestra el cruce al capturarla y, al guardar, genera su aviso de cruce.
+- Mientras no exista el API, la bitácora es un conjunto de datos de prueba generado localmente; lo registrado se guarda en este navegador, solo con los datos del PDF (nombre, peso y páginas), no el archivo.
 
 ## Instalación y ejecución
 
@@ -193,5 +195,5 @@ Para la base de datos, consulta `db/migraciones/README.md`. La conexión se toma
 - [x] Incidencias · Bitácora y visor de PDF
 - [x] Incidencias · Expedientes
 - [x] Incidencias · Avisos de cruce
-- [ ] Incidencias · Registro de incidencias en 3 pasos
+- [x] Incidencias · Registro de incidencias en 3 pasos
 - [ ] Backend FastAPI y conexión del frontend a la API
