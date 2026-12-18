@@ -6,7 +6,7 @@
 import type { ModuloId } from '../config/modulos';
 import type { Estructura } from '../modulos/colaboradores/catalogos';
 import type { CapturaMovimiento, Movimiento } from '../modulos/colaboradores/reglasMovimientos';
-import type { NuevaSolicitud, NuevoPeriodo, ProgramaVacaciones, Resolucion, SolicitudCambio } from '../modulos/vacaciones/tipos';
+import type { DiaInhabil, NuevaSolicitud, NuevoPeriodo, ProgramaVacaciones, Resolucion, SolicitudCambio } from '../modulos/vacaciones/tipos';
 import type { Colaborador, FormularioAlta } from '../modulos/colaboradores/tipos';
 
 export interface Usuario {
@@ -90,6 +90,8 @@ export interface ServicioVacaciones {
   resolverSolicitud(id: string, r: Resolucion): Promise<SolicitudCambio>;
   /** Agrega al programa los periodos ya validados de una Carga masiva; devuelve cuántos guardó. */
   importarPeriodos(lista: readonly NuevoPeriodo[]): Promise<number>;
+  /** Reemplaza el catálogo de días inhábiles; las fechas de fin de los periodos se recalculan con él. */
+  guardarInhabiles(lista: readonly DiaInhabil[]): Promise<void>;
 }
 
 export interface Servicios {

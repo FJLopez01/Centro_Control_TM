@@ -18,6 +18,7 @@ import {
 import { titular } from '../../modulos/vacaciones/reglasSolicitudes';
 import {
   CANALES,
+  type DiaInhabil,
   type EstadoSolicitud,
   type EventoSolicitud,
   type LicenciaMedica,
@@ -31,6 +32,7 @@ import { escribirJson, leerJson } from './almacen';
 
 const CLAVE_SOLICITUDES = 'cgofp.vacaciones.solicitudes';
 const CLAVE_PERIODOS = 'cgofp.vacaciones.periodos';
+const CLAVE_INHABILES = 'cgofp.vacaciones.inhabiles';
 /** Quién registra las solicitudes sembradas. */
 const REGISTRO_SEMILLA = 'Enlace Administrativo de la CGOFP';
 const MOTIVOS = [
@@ -146,13 +148,14 @@ function conCambios(base: ProgramaVacaciones): ProgramaVacaciones {
   const guardadas = leerJson<Record<string, SolicitudCambio>>('local', CLAVE_SOLICITUDES) ?? {};
   const nuevas = Object.values(guardadas).filter((g) => !base.solicitudes.some((x) => x.id === g.id));
   const solicitudes = [...nuevas.reverse(), ...base.solicitudes.map((x) => guardadas[x.id] ?? x)];
-  const m = mapaInhabiles(base.inhabiles);
+  const inhabiles = leerJson<DiaInhabil[]>('local', CLAVE_INHABILES) ?? base.inhabiles;
+  const m = mapaInhabiles(inhabiles);
   const importados = leerJson<PeriodoVacaciones[]>('local', CLAVE_PERIODOS) ?? [];
   const periodos = [...base.periodos, ...importados].map((p) => {
     const f = solicitudes.find((x) => x.estado === 'fir' && x.periodo === p.id && x.inicio !== p.inicio);
     return f ? { ...p, inicio: tramo(f.inicio, p.dias, m)[0], solicitud: f.folio } : p;
   });
-  return { ...base, periodos, solicitudes };
+  return { ...base, periodos, solicitudes, inhabiles };
 }
 
 function guardar(s: SolicitudCambio): SolicitudCambio {
@@ -199,6 +202,14 @@ export function crearVacacionesLocal(colaboradores: ServicioColaboradores, ahora
       const nuevos: PeriodoVacaciones[] = lista.map((n, i) => ({ id: `u${t}_${i}`, colaborador: n.colaborador, inicio: n.inicio, dias: n.dias, solicitud: '' }));
       escribirJson('local', CLAVE_PERIODOS, [...(leerJson<PeriodoVacaciones[]>('local', CLAVE_PERIODOS) ?? []), ...nuevos]);
       return nuevos.length;
+    },
+
+    async guardarInhabiles(lista: readonly DiaInhabil[]) {
+      const fechas = new Set(lista.map((d) => d.fecha));
+      const valida = (f: string) => /^\d{4}-\d{2}-\d{2}$/.test(f) && iso(dia(f)) === f;
+      if (fechas.size !== lista.length || lista.some((d) => !valida(d.fecha) || d.nombre.trim().length < 3 || (d.tipo !== 'lft' && d.tipo !== 'emp')))
+        throw new Error('El catálogo tiene fechas repetidas o incompletas.');
+      escribirJson('local', CLAVE_INHABILES, [...lista].sort((a, b) => a.fecha.localeCompare(b.fecha)));
     },
 
     async resolverSolicitud(id, r) {
