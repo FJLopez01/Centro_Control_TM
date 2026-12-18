@@ -30,10 +30,9 @@ import {
 } from "../vacaciones/reglas";
 import { coincide, cuando, diasNaturales, paginasPdf, tamaño } from "./reglas";
 import { TIPO, TIPOS, type Incidencia, type TipoIncidencia } from "./tipos";
-import { useIncidencias, type DatosModulo } from "./useIncidencias";
+import { ConIncidencias } from "./ConIncidencias";
+import type { DatosModulo } from "./useIncidencias";
 import { descargarPdf, Visor } from "./Visor";
-import "../colaboradores/colaboradores.css";
-import "./incidencias.css";
 
 export const ICONO: Readonly<Record<TipoIncidencia, LucideIcon>> = {
   avi: BellRing,
@@ -50,40 +49,11 @@ const fechaValida = (f: string) =>
 
 export function Bitacora() {
   useTituloDocumento("Bitácora · Incidencias");
-  const { estado, reintentar } = useIncidencias();
-  if (estado.fase === "error")
-    return (
-      <section className="inc empty" role="alert">
-        <span className="eo" aria-hidden="true" />
-        <span className="e-k">Sin conexión</span>
-        <h2 className="disp e-t">No se pudo cargar la bitácora.</h2>
-        <p className="e-p">Vuelve a intentarlo en unos segundos.</p>
-        <button className="btn-w" type="button" onClick={reintentar}>
-          Reintentar
-        </button>
-      </section>
-    );
-  if (estado.fase === "cargando")
-    return (
-      <div className="inc" aria-busy="true" aria-label="Cargando bitácora">
-        <div className="sk-list">
-          <div className="sk sk-h" />
-          {[46, 38, 52, 42].map((w, i) => (
-            <div
-              key={w}
-              className="sk sk-r"
-              style={{ animationDelay: `${i * 0.1}s` }}
-            >
-              <div className="sk-in">
-                <i style={{ width: `${w}%` }} />
-                <i style={{ width: `${w + 20}%` }} />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  return <Lista datos={estado} />;
+  return (
+    <ConIncidencias que="la bitácora">
+      {(datos) => <Lista datos={datos} />}
+    </ConIncidencias>
+  );
 }
 
 function Lista({ datos }: { datos: DatosModulo }) {
