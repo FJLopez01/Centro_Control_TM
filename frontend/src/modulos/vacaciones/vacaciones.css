@@ -1,5 +1,5 @@
 /*
- * Módulo 02 · Vacaciones — Calendario, Vacacionista, Solicitudes, Carga masiva y Documentos.
+ * Módulo 02 · Vacaciones — Calendario, Vacacionista, Solicitudes, Carga masiva, Documentos y Configuración.
  * Trasladado del tablero aprobado VacacionesC (Línea C). Todo va bajo .vac para no
  * alterar los componentes compartidos de Colaboradores (colaboradores.css).
  */
@@ -757,6 +757,64 @@
 @media (max-width:1180px){.vac .dc-wrap{grid-template-columns:minmax(0,1fr)}.vac .dc-par{position:relative;top:0}}
 @media (max-width:760px){.vac .dc-cards{grid-template-columns:1fr 1fr}.vac .dc-pv{padding:12px;min-width:0;overflow-x:auto;justify-content:flex-start}.vac .paper{padding:20px;min-width:620px}}
 @media (prefers-reduced-motion:reduce){.vac .dc-c,.vac .paper,.vac .pp-tb tr,.vac .dc-ok,.vac .dc-h,.vac .dc-pr{animation:none}.vac .dc-c:hover,.vac .dc-c:hover .dc-sheet{transform:none}}
+
+/* Configuración */
+.vac .cf-top{position:relative;z-index:1;display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px}
+.vac .cf-sum{display:flex;flex-direction:column;gap:10px}
+.vac .cs{border-radius:22px;padding:14px 18px;background:#fff;display:flex;align-items:center;gap:14px}
+.vac .cs b{font-size:36px;font-weight:800;line-height:1;min-width:44px}
+.vac .cs span{font-size:12.5px;color:#5E5A63;line-height:1.35}
+.vac .cs.lft{background:#17161A;color:#fff}.vac .cs.lft span{color:rgba(255,255,255,.7)}
+.vac .cs.emp{background:#FCEFD2}
+.vac .cf-strip{background:#fff;border-radius:28px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.vac .cf-sh{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.vac .cf-sh b{font-size:18px;margin-right:auto}
+.vac .cf-sh span{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#5E5A63}
+.vac .cf-sh i{width:12px;height:12px;border-radius:4px}
+.vac .cf-sh i.lft{background:#C63D24}.vac .cf-sh i.emp{background:#F2B33D}.vac .cf-sh i.off{background:#fff;box-shadow:inset 0 0 0 1.5px #C9C5BE}
+.vac .cf-ms{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}
+.vac .cf-m{display:flex;flex-direction:column;gap:5px}
+.vac .cf-m small{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#6B6670}
+.vac .cf-ds{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+.vac .cf-ds i{aspect-ratio:1;border-radius:3px;background:#F1EFEA;transition:transform .2s}
+.vac .cf-ds i.we{background:#E8E5DF}
+.vac .cf-ds i.lft{background:#C63D24;animation:cPop .4s both}
+.vac .cf-ds i.emp{background:#F2B33D;animation:cPop .4s both}
+.vac .cf-ds i.off{background:#fff;box-shadow:inset 0 0 0 1.5px #C9C5BE}
+.vac .cf-ds i:hover{transform:scale(1.6)}
+.vac .cf-tabs button.lft i{background:#C63D24}.vac .cf-tabs button.emp i{background:#F2B33D}.vac .cf-tabs button.all i{background:conic-gradient(#C63D24 0 50%,#F2B33D 0)}
+.vac .cf-add{position:relative;z-index:2;background:#fff;border-radius:28px;padding:20px 22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 60px -40px rgba(23,22,26,.6);animation:cPop .4s cubic-bezier(.16,1,.3,1) both}
+.vac .cf-add.shk1{animation:cShk .45s ease}.vac .cf-add.shk2{animation:cShk2 .45s ease}
+.vac .cf-list{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px}
+.vac .cf-r{display:grid;grid-template-columns:64px minmax(180px,1.3fr) 150px minmax(200px,1.2fr) 130px 44px;gap:16px;align-items:center;background:#fff;border-radius:22px;padding:10px 14px;animation:vIn .45s both;transition:opacity .3s,background .3s,transform .3s cubic-bezier(.16,1,.3,1)}
+.vac .cf-r:hover{transform:translateX(3px)}
+.vac .cf-r.off{background:rgba(255,255,255,.5)}
+.vac .cf-r.off .cf-t,.vac .cf-r.off .cf-date{opacity:.5}
+.vac .cf-r.new{animation:vIn .45s both,cNew 1.6s .3s 2}
+.vac .cf-date{width:56px;height:56px;border-radius:18px;background:#C63D24;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.vac .cf-date b{font-size:24px;font-weight:800}
+.vac .cf-date span{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.vac .cf-r.emp .cf-date{background:#F2B33D;color:#17161A}
+.vac .cf-r.past .cf-date{filter:saturate(.4)}
+.vac .cf-t{display:flex;flex-direction:column;min-width:0}
+.vac .cf-t b{font-size:15px}
+.vac .cf-t small{font-size:12px;color:#6B6670}
+.vac .cf-k{justify-self:start;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 10px;background:#F8E3DE;color:#B0341D}
+.vac .cf-k.emp{background:#FCEFD2;color:#8A5A00}
+.vac .cf-imp{font-size:12.5px;color:#6B6670}
+.vac .cf-imp.hit{color:#0A5C49;font-weight:700}
+.vac .sw{font:inherit;font-size:12.5px;font-weight:700;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;gap:8px;color:#6B6670;padding:4px;border-radius:999px}
+.vac .sw i{width:40px;height:24px;border-radius:999px;background:#D8D4CC;position:relative;transition:background .3s;flex:none}
+.vac .sw i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.vac .sw.on{color:#0A5C49}
+.vac .sw.on i{background:#0F7B62}
+.vac .sw.on i::after{transform:translateX(16px)}
+.vac .cf-del{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#6B6670;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s,color .2s}
+.vac .cf-del:hover{background:#F8E3DE;color:#B0341D}
+.vac .cf-sk{height:76px;border-radius:22px}
+@media (max-width:1180px){.vac .cf-top{grid-template-columns:1fr}.vac .cf-r{grid-template-columns:64px minmax(0,1fr) auto auto;row-gap:6px}.vac .cf-k,.vac .cf-imp{grid-column:2}.vac .cf-ms{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (max-width:760px){.vac .cf-r{grid-template-columns:56px 1fr auto}.vac .cf-imp,.vac .cf-k{grid-column:1 / -1}}
+@media (prefers-reduced-motion:reduce){.vac .cf-r,.vac .cf-add,.vac .cf-ds i{animation:none}.vac .cf-r:hover,.vac .cf-ds i:hover{transform:none}}
 
 /* La etiqueta no pasa debajo de la flecha en tarjetas angostas */
 .vac .vk-t small{padding-right:36px}
