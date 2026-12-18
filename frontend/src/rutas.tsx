@@ -11,6 +11,7 @@ import { Dashboard } from './modulos/colaboradores/Dashboard';
 import { Directorio } from './modulos/colaboradores/Directorio';
 import { Movimientos } from './modulos/colaboradores/Movimientos';
 import { Organigrama } from './modulos/colaboradores/Organigrama';
+import { Bitacora } from './modulos/incidencias/Bitacora';
 import { Calendario } from './modulos/vacaciones/Calendario';
 import { CargaMasiva } from './modulos/vacaciones/CargaMasiva';
 import { Configuracion } from './modulos/vacaciones/Configuracion';
@@ -32,6 +33,7 @@ const PANTALLAS: Readonly<Record<string, ReactElement>> = {
   'vacaciones/carga-masiva': <CargaMasiva />,
   'vacaciones/documentos': <Documentos />,
   'vacaciones/configuracion': <Configuracion />,
+  'incidencias/bitacora': <Bitacora />,
 };
 
 /**
