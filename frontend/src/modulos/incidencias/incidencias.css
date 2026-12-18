@@ -504,3 +504,4 @@
 .inc .pz-vacio{margin:0;font-size:13.5px;line-height:1.5;color:#5E5A63}
 .inc .vw-fo{overflow-wrap:anywhere}
 @media (max-width:760px){.inc .pp{width:100%;min-height:520px;padding:24px 20px 40px}.inc .pp-tt{font-size:20px}.inc .pp-hd em{display:none}}
+.inc .ex-nadie{padding:16px}

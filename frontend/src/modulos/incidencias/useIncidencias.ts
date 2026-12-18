@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { useServicios } from "../../servicios/ServiciosContexto";
 import type { Colaborador } from "../colaboradores/tipos";
-import { mapaInhabiles, type MapaInhabiles } from "../vacaciones/reglas";
+import {
+  calcularPeriodos,
+  mapaInhabiles,
+  type MapaInhabiles,
+  type PeriodoCalculado,
+} from "../vacaciones/reglas";
 import type { AvisoCruce, Incidencia } from "./tipos";
 
 export interface DatosModulo {
@@ -9,6 +14,8 @@ export interface DatosModulo {
   readonly avisos: readonly AvisoCruce[];
   readonly personas: ReadonlyMap<string, Colaborador>;
   readonly inhabiles: MapaInhabiles;
+  /** Vacaciones programadas, para mostrarlas en el expediente. */
+  readonly periodos: readonly PeriodoCalculado[];
 }
 
 type Estado =
@@ -26,16 +33,21 @@ export function useIncidencias() {
       incidencias.listar(),
       vacaciones.programa(),
     ])
-      .then(
-        ([lista, d, programa]) =>
-          vigente &&
-          setEstado({
-            fase: "listo",
-            ...d,
-            personas: new Map(lista.map((c) => [c.id, c])),
-            inhabiles: mapaInhabiles(programa.inhabiles),
-          }),
-      )
+      .then(([lista, d, programa]) => {
+        if (!vigente) return;
+        const inhabiles = mapaInhabiles(programa.inhabiles);
+        setEstado({
+          fase: "listo",
+          ...d,
+          personas: new Map(lista.map((c) => [c.id, c])),
+          inhabiles,
+          periodos: calcularPeriodos(
+            programa.periodos,
+            inhabiles,
+            programa.licencias,
+          ),
+        });
+      })
       .catch(() => vigente && setEstado({ fase: "error" }));
     return () => {
       vigente = false;
