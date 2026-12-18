@@ -474,7 +474,7 @@
 .inc .md-rail h2{font-size:24px}
 .inc .md-steps{flex-direction:row;overflow:auto}
 .inc .sl small,.inc .rail-pdf{display:none}
-.inc .ty{grid-template-columns:1fr 1fr}
+.inc .ty{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .inc .fg{grid-template-columns:1fr}
 .inc .w2{grid-column:span 1}
 .inc .md-body,.inc .md-top{padding-left:18px;padding-right:18px}
@@ -508,3 +508,12 @@
 .inc .av-c{min-width:0}
 @media (max-width:1180px){.inc .avl{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.inc .av-h{flex-wrap:wrap}.inc .av-who{flex:1 1 180px}}
+.inc .dx-new{background:#C63D24;box-shadow:0 14px 30px -16px rgba(198,61,36,.8)}
+.inc .dx-new .pl{color:#B0341D}
+.inc .dx-new:hover{background:#8E2914}
+/* Choques con las clases globales del alta de Colaboradores */
+.inc .md-steps .sl{flex-direction:row}
+.inc .md-body .dx-q{flex:none}
+.inc .pk{background:none;color:inherit;padding:0;animation:none}
+.inc .pk.err{padding:4px}
+@media (max-width:760px){.inc .md-foot .og-tip{display:none}.inc .md-foot{padding:12px 16px}}

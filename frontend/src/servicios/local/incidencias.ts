@@ -1,6 +1,7 @@
 import { hoyIso } from "../../modulos/colaboradores/reglas";
 import type { Colaborador } from "../../modulos/colaboradores/tipos";
 import { cruces } from "../../modulos/incidencias/reglas";
+import { escribirJson, leerJson } from "./almacen";
 import {
   TIPO,
   type AvisoCruce,
@@ -77,6 +78,8 @@ const PESOS: readonly TipoIncidencia[] = [
   "amo",
   "act",
 ];
+const CLAVE_REGISTRADAS = "cgofp.incidencias.registradas";
+const LIMITE_KB = 10 * 1024;
 const corto = (c: Colaborador) => `${c.nombre} ${c.apellidoPaterno}`;
 const LUGARES = [
   "Mérida",
@@ -98,6 +101,7 @@ export function sembrarIncidencias(
   programa: ProgramaVacaciones,
   hoy: string,
   semilla = 9173,
+  registradas: readonly Incidencia[] = [],
 ): DatosIncidencias {
   let s = semilla;
   const azar = () => {
@@ -205,6 +209,7 @@ export function sembrarIncidencias(
       });
   }
 
+  incidencias.push(...registradas);
   const avisos: AvisoCruce[] = incidencias
     .filter((r) => r.tipo === "lmd")
     .flatMap((r) =>
@@ -228,13 +233,69 @@ export function crearIncidenciasLocal(
   vacaciones: ServicioVacaciones,
   ahora: () => Date = () => new Date(),
 ): ServicioIncidencias {
+  const registradas = () =>
+    leerJson<Incidencia[]>("local", CLAVE_REGISTRADAS) ?? [];
+  const leer = async () => {
+    const [lista, programa] = await Promise.all([
+      colaboradores.listar(),
+      vacaciones.programa(),
+    ]);
+    return {
+      lista,
+      datos: sembrarIncidencias(
+        lista,
+        programa,
+        hoyIso(ahora()),
+        undefined,
+        registradas(),
+      ),
+    };
+  };
+  // shortcut: solo se guardan los datos del PDF (nombre, peso, páginas), no el archivo; con el API se sube al servidor.
   return {
-    async listar() {
-      const [lista, programa] = await Promise.all([
-        colaboradores.listar(),
-        vacaciones.programa(),
-      ]);
-      return sembrarIncidencias(lista, programa, hoyIso(ahora()));
+    listar: async () => (await leer()).datos,
+
+    async registrar(n) {
+      const { lista, datos } = await leer();
+      const hoy = hoyIso(ahora());
+      const T = TIPO[n.tipo];
+      const fecha = (f: string) => /^\d{4}-\d{2}-\d{2}$/.test(f);
+      const folio = n.folio.trim().toUpperCase();
+      if (!T || !lista.some((c) => c.id === n.colaborador))
+        throw new Error("Datos de la incidencia incompletos.");
+      if (
+        folio.length < 4 ||
+        !fecha(n.registro) ||
+        n.registro > hoy ||
+        !fecha(n.inicio) ||
+        !fecha(n.fin) ||
+        n.fin < n.inicio ||
+        (!T.rango && n.fin !== n.inicio) ||
+        !T.subtipos.includes(n.subtipo) ||
+        (T.etiquetaTexto && n.texto.trim().length < 3) ||
+        n.observaciones.trim().length < 10
+      )
+        throw new Error("Datos de la incidencia incompletos.");
+      if (!/\.pdf$/i.test(n.pdf.nombre) || n.pdf.kb > LIMITE_KB)
+        throw new Error("El documento debe ser un .PDF de hasta 10 MB.");
+      if (datos.incidencias.some((r) => r.tipo === n.tipo && r.folio === folio))
+        throw new Error(`Ya existe un registro con el folio ${folio}.`);
+      const incidencia: Incidencia = {
+        ...n,
+        id: `n${Date.now()}`,
+        folio,
+        texto: T.etiquetaTexto ? n.texto.trim() : "",
+        observaciones: n.observaciones.trim(),
+        referencia: n.referencia.trim() || "Sin referencia adicional",
+      };
+      escribirJson("local", CLAVE_REGISTRADAS, [...registradas(), incidencia]);
+      const despues = await leer();
+      return {
+        incidencia,
+        avisos: despues.datos.avisos.filter(
+          (a) => a.incidencia === incidencia.id,
+        ),
+      };
     },
   };
 }

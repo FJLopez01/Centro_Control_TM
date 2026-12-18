@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { Link, useSearchParams } from "react-router";
-import { FileText, Search } from "lucide-react";
+import { FileText, Plus, Search } from "lucide-react";
 import { useTituloDocumento } from "../../componentes/TituloDocumento";
 import { DIRECCIONES } from "../colaboradores/catalogos";
 import {
@@ -13,6 +13,7 @@ import { MESES, plantillaVacaciones, rango } from "../vacaciones/reglas";
 import { ConIncidencias } from "./ConIncidencias";
 import { cuando, diasNaturales, paginasPdf, tamaño } from "./reglas";
 import { TIPO, TIPOS, type Incidencia } from "./tipos";
+import { RegistroIncidencia } from "./RegistroIncidencia";
 import type { DatosModulo } from "./useIncidencias";
 import { descargarPdf, Visor } from "./Visor";
 
@@ -20,7 +21,9 @@ export function Expedientes() {
   useTituloDocumento("Expedientes · Incidencias");
   return (
     <ConIncidencias que="los expedientes">
-      {(datos) => <Expediente datos={datos} />}
+      {(datos, recargar) => (
+        <Expediente datos={datos} alRegistrar={recargar} />
+      )}
     </ConIncidencias>
   );
 }
@@ -28,8 +31,15 @@ export function Expedientes() {
 const mes = (m: string) =>
   `${MESES[Number(m.slice(5)) - 1]!.replace(/^./, (c) => c.toUpperCase())} ${m.slice(0, 4)}`;
 
-function Expediente({ datos }: { datos: DatosModulo }) {
+function Expediente({
+  datos,
+  alRegistrar,
+}: {
+  datos: DatosModulo;
+  alRegistrar: () => void;
+}) {
   const hoy = hoyIso(new Date());
+  const [registro, setRegistro] = useState(false);
   const [params, setParams] = useSearchParams();
   const [busqueda, setBusqueda] = useState("");
   const [visor, setVisor] = useState<string | null>(null);
@@ -177,6 +187,14 @@ function Expediente({ datos }: { datos: DatosModulo }) {
                   ? `${propias.length} de ${propias.length} con PDF adjunto`
                   : "Sin documentos"}
               </span>
+              <button
+                className="btn-w"
+                type="button"
+                onClick={() => setRegistro(true)}
+              >
+                <Plus size={16} strokeWidth={2.6} aria-hidden="true" />
+                Registrar para esta persona
+              </button>
             </div>
           </div>
 
@@ -301,11 +319,26 @@ function Expediente({ datos }: { datos: DatosModulo }) {
               <p>
                 {p.nombre} {p.apellidoPaterno} no tiene incidencias registradas.
               </p>
+              <button
+                className="pill-btn lg"
+                type="button"
+                onClick={() => setRegistro(true)}
+              >
+                Registrar incidencia
+              </button>
             </div>
           )}
         </section>
       </div>
 
+      {registro && (
+        <RegistroIncidencia
+          datos={datos}
+          colaborador={p.id}
+          alCerrar={() => setRegistro(false)}
+          alGuardar={alRegistrar}
+        />
+      )}
       {visor && (
         <Visor
           id={visor}

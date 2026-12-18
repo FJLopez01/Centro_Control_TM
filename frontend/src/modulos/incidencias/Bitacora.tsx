@@ -8,6 +8,7 @@ import {
   Check,
   CircleAlert,
   FilePen,
+  Plus,
   Search,
   Stethoscope,
   TriangleAlert,
@@ -31,6 +32,7 @@ import {
 import { coincide, cuando, diasNaturales, paginasPdf, tamaño } from "./reglas";
 import { TIPO, TIPOS, type Incidencia, type TipoIncidencia } from "./tipos";
 import { ConIncidencias } from "./ConIncidencias";
+import { RegistroIncidencia } from "./RegistroIncidencia";
 import type { DatosModulo } from "./useIncidencias";
 import { descargarPdf, Visor } from "./Visor";
 
@@ -51,13 +53,20 @@ export function Bitacora() {
   useTituloDocumento("Bitácora · Incidencias");
   return (
     <ConIncidencias que="la bitácora">
-      {(datos) => <Lista datos={datos} />}
+      {(datos, recargar) => <Lista datos={datos} alRegistrar={recargar} />}
     </ConIncidencias>
   );
 }
 
-function Lista({ datos }: { datos: DatosModulo }) {
+function Lista({
+  datos,
+  alRegistrar,
+}: {
+  datos: DatosModulo;
+  alRegistrar: () => void;
+}) {
   const hoy = hoyIso(new Date());
+  const [registro, setRegistro] = useState(false);
   const [busqueda, setBusqueda] = useState("");
   const [tipos, setTipos] = useState<ReadonlySet<TipoIncidencia>>(new Set());
   const [direccion, setDireccion] = useState("");
@@ -351,6 +360,16 @@ function Lista({ datos }: { datos: DatosModulo }) {
               </label>
             </div>
           )}
+          <button
+            className="dx-new"
+            type="button"
+            onClick={() => setRegistro(true)}
+          >
+            <span className="pl" aria-hidden="true">
+              <Plus size={18} strokeWidth={2.6} />
+            </span>
+            Registrar incidencia
+          </button>
         </div>
         <div className="c-crit" aria-live="polite">
           <span className="dx-count num">
@@ -463,6 +482,14 @@ function Lista({ datos }: { datos: DatosModulo }) {
                 Cada registro se acompaña de su documento en .PDF y aparecerá
                 aquí, ordenado por fecha de registro.
               </p>
+              <button
+                className="btn-w"
+                type="button"
+                onClick={() => setRegistro(true)}
+              >
+                <Plus size={18} strokeWidth={2.6} aria-hidden="true" />
+                Registrar incidencia
+              </button>
             </div>
           )}
         </section>
@@ -593,6 +620,13 @@ function Lista({ datos }: { datos: DatosModulo }) {
         </aside>
       </div>
 
+      {registro && (
+        <RegistroIncidencia
+          datos={datos}
+          alCerrar={() => setRegistro(false)}
+          alGuardar={alRegistrar}
+        />
+      )}
       {abierto && personaVisor && (
         <Visor
           id={abierto.id}

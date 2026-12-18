@@ -1,18 +1,13 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Mail } from "lucide-react";
 import { useTituloDocumento } from "../../componentes/TituloDocumento";
 import { DIRECCIONES } from "../colaboradores/catalogos";
 import { iniciales, nombreCompleto } from "../colaboradores/reglas";
-import {
-  dia,
-  DIAS_SEMANA,
-  diaSemana,
-  fechaLarga,
-  rango,
-} from "../vacaciones/reglas";
+import { fechaLarga, rango } from "../vacaciones/reglas";
 import { ConIncidencias } from "./ConIncidencias";
-import { franja, listaDias, mensajeAviso } from "./reglas";
+import { Franja } from "./Franja";
+import { franja, mensajeAviso } from "./reglas";
 import type { AvisoCruce, EstadoAviso } from "./tipos";
 import type { DatosModulo } from "./useIncidencias";
 import { descargarPdf, Visor } from "./Visor";
@@ -191,6 +186,11 @@ function Tarjeta({
   alAlternar,
   alVerPdf,
 }: PropsTarjeta) {
+  const tarjeta = useRef<HTMLElement>(null);
+  // Al llegar con ?aviso= (desde el registro o el visor) la tarjeta abierta queda a la vista.
+  useEffect(() => {
+    if (abierto) tarjeta.current?.scrollIntoView?.({ block: "nearest" });
+  }, [abierto]);
   const p = datos.personas.get(a.colaborador);
   const r = datos.incidencias.find((x) => x.id === a.incidencia);
   const v = datos.periodos.find((x) => x.id === a.periodo);
@@ -199,6 +199,7 @@ function Tarjeta({
   const dias = franja(r.inicio, r.fin, v.inicio, v.fin, datos.inhabiles);
   return (
     <article
+      ref={tarjeta}
       className={`av-c${abierto ? " open" : ""}`}
       style={{ animationDelay: `${retraso}s` }}
       aria-label={`Aviso de cruce de ${nombreCompleto(p)}`}
@@ -238,22 +239,7 @@ function Tarjeta({
           <small>{v.dias} días hábiles</small>
         </div>
       </div>
-      <div
-        className="strip"
-        role="img"
-        aria-label={`Días que se cruzan: ${listaDias(a.dias)}`}
-      >
-        {dias.map((d) => (
-          <span
-            key={d.fecha}
-            className={`sd ${d.clase}`}
-            title={fechaLarga(d.fecha)}
-          >
-            <small>{DIAS_SEMANA[diaSemana(dia(d.fecha))]!.charAt(0)}</small>
-            {Number(d.fecha.slice(8))}
-          </span>
-        ))}
-      </div>
+      <Franja dias={dias} cruce={a.dias} />
       <div className="av-lg">
         <span>
           <i className="lic" />

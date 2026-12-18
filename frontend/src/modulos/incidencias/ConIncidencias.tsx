@@ -9,9 +9,9 @@ export function ConIncidencias({
   children,
 }: {
   que: string;
-  children: (datos: DatosModulo) => ReactNode;
+  children: (datos: DatosModulo, recargar: () => void) => ReactNode;
 }) {
-  const { estado, reintentar } = useIncidencias();
+  const { estado, reintentar, recargar } = useIncidencias();
   if (estado.fase === "error")
     return (
       <section className="inc empty" role="alert">
@@ -44,5 +44,5 @@ export function ConIncidencias({
         </div>
       </div>
     );
-  return children(estado);
+  return children(estado, recargar);
 }

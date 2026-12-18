@@ -57,5 +57,7 @@ export function useIncidencias() {
     setEstado({ fase: "cargando" });
     setIntento((n) => n + 1);
   }, []);
-  return { estado, reintentar };
+  /** Vuelve a leer sin pasar por la pantalla de carga, p. ej. tras registrar una incidencia. */
+  const recargar = useCallback(() => setIntento((n) => n + 1), []);
+  return { estado, reintentar, recargar };
 }
