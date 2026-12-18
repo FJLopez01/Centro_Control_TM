@@ -39,7 +39,7 @@ El frontend consume sus datos a través de una capa de servicios (`frontend/src/
         ├── modulos/
         │   ├── colaboradores/  Directorio, expediente, alta, Comisionados y Movimientos
         │   │   └── movimiento/ Flujo guiado de 3 pasos y formularios por tipo
-        │   └── vacaciones/     Calendario, Vacacionista, Solicitudes, Carga masiva y reglas de periodos, semestres e inhábiles
+        │   └── vacaciones/     Calendario, Vacacionista, Solicitudes, Carga masiva, Documentos y reglas de periodos, semestres e inhábiles
         ├── servicios/          Contratos + implementación local
         ├── sesion/             Sesión y rutas protegidas
         ├── componentes/        Piezas reutilizables (diálogo, aviso, capa…)
@@ -126,6 +126,10 @@ La carpeta `Base de Datos/` (padrón real) está excluida del repositorio y nunc
   - Cada celda lleva un rango: `08/02/2027 al 12/02/2027`, `2027-02-08 al 2027-02-12` o `8 al 12 feb 2027`. Para 10 días seguidos se escribe el rango en el Periodo 1 (o 3) y el siguiente se deja vacío o igual; solo se unen 1 + 2 o 3 + 4.
   - Antes de guardar se revisa cada renglón: N.º en el directorio vigente, N.º repetido, nombre distinto (advertencia), formato y fechas inexistentes, semestre correcto, 5 o 10 días hábiles, empalmes entre sí y con lo ya programado, 6 meses de antigüedad, saldo del semestre y licencias médicas (advertencia). Los festivos se informan y no se descuentan.
   - Un renglón con error se omite completo; las advertencias se incluyen salvo que se excluyan. Nada se guarda hasta confirmar. Hay una plantilla `.csv` descargable y un archivo de ejemplo con datos de prueba.
+- **Documentos:**
+  - Remisión de los Periodos Vacacionales: por año y Dirección (o las 3), ordenada por Dirección y apellido, con los periodos programados y la marca «reprogramar» cuando cruzan una licencia médica.
+  - Solicitud de Cambio de Vacaciones: el formato de una solicitud elegida, con fechas originales y nuevas, días hábiles, motivo y quién aprobó y firmó.
+  - Ambos tienen vista previa y se descargan como `.docx`, generados en el navegador sin dependencias; llevan la leyenda «Documento generado con datos de prueba» mientras no haya backend.
 - Programan vacaciones los activos y los comisionados recibidos. Mientras no exista el API, el programa, las solicitudes y las licencias médicas son datos de prueba generados localmente.
 - Portal del colaborador: acceso con número de empleado y una contraseña temporal inicial que debe cambiarse en el primer ingreso. El portal será una sección de este mismo sistema.
 
@@ -172,7 +176,8 @@ Para la base de datos, consulta `db/migraciones/README.md`. La conexión se toma
 - [x] Vacaciones · Vacacionista
 - [x] Vacaciones · Solicitudes
 - [x] Vacaciones · Carga masiva
-- [ ] Vacaciones · Documentos y Configuración
+- [x] Vacaciones · Documentos
+- [ ] Vacaciones · Configuración
 - [ ] Portal del colaborador
 - [ ] Incidencias · Bitácora, Expedientes y Avisos de cruce
 - [ ] Backend FastAPI y conexión del frontend a la API
