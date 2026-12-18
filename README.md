@@ -140,8 +140,13 @@ La carpeta `Base de Datos/` (padrón real) está excluida del repositorio y nunc
 ### 03 · Incidencias
 
 - 6 tipos de documento en PDF: Aviso, Oficio de comisión, Licencia ordinaria, Licencia médica, Amonestación y Acta administrativa.
-- Visor de documentos dentro del expediente.
-- **Aviso de cruce:** cuando una licencia médica se empalma con vacaciones, se notifica para reprogramar.
+- **Bitácora:**
+  - Registros agrupados por mes de captura, del más reciente al más antiguo, de 24 en 24.
+  - Filtros por tipo (varios a la vez, con conteo y proporción), búsqueda por nombre, N.º o folio, Dirección, sede y fechas (mes en curso, últimos 90 días, semestre o rango personalizado; un rango invertido se señala).
+  - «Pulso del expediente» resume lo filtrado por tipo; avisa cuántas licencias médicas cruzan vacaciones y quién está fuera hoy por licencia o comisión.
+- **Visor de PDF:** hoja con el cuerpo del documento según su tipo, hojas y zoom, recorrido con ← → por la bitácora filtrada o el expediente de la persona, detalle, historial de la persona y descarga. Mientras no haya backend, el PDF descargado se genera en el navegador con los datos del registro y la leyenda «sin validez oficial».
+- **Aviso de cruce:** cuando una licencia médica se empalma con vacaciones, se notifica para reprogramar. Solo cuentan los días hábiles del empalme. Las licencias médicas son las mismas que usa Vacaciones.
+- Mientras no exista el API, la bitácora es un conjunto de datos de prueba generado localmente.
 
 ## Instalación y ejecución
 
@@ -183,5 +188,6 @@ Para la base de datos, consulta `db/migraciones/README.md`. La conexión se toma
 - [x] Vacaciones · Documentos
 - [x] Vacaciones · Configuración
 - [ ] Portal del colaborador
-- [ ] Incidencias · Bitácora, Expedientes y Avisos de cruce
+- [x] Incidencias · Bitácora y visor de PDF
+- [ ] Incidencias · Expedientes, Avisos de cruce y registro
 - [ ] Backend FastAPI y conexión del frontend a la API
