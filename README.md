@@ -39,7 +39,7 @@ El frontend consume sus datos a través de una capa de servicios (`frontend/src/
         ├── modulos/
         │   ├── colaboradores/  Directorio, expediente, alta, Comisionados y Movimientos
         │   │   └── movimiento/ Flujo guiado de 3 pasos y formularios por tipo
-        │   └── vacaciones/     Calendario, Vacacionista, Solicitudes, Carga masiva, Documentos y reglas de periodos, semestres e inhábiles
+        │   └── vacaciones/     Calendario, Vacacionista, Solicitudes, Carga masiva, Documentos, Configuración y reglas de periodos, semestres e inhábiles
         ├── servicios/          Contratos + implementación local
         ├── sesion/             Sesión y rutas protegidas
         ├── componentes/        Piezas reutilizables (diálogo, aviso, capa…)
@@ -130,6 +130,10 @@ La carpeta `Base de Datos/` (padrón real) está excluida del repositorio y nunc
   - Remisión de los Periodos Vacacionales: por año y Dirección (o las 3), ordenada por Dirección y apellido, con los periodos programados y la marca «reprogramar» cuando cruzan una licencia médica.
   - Solicitud de Cambio de Vacaciones: el formato de una solicitud elegida, con fechas originales y nuevas, días hábiles, motivo y quién aprobó y firmó.
   - Ambos tienen vista previa y se descargan como `.docx`, generados en el navegador sin dependencias; llevan la leyenda «Documento generado con datos de prueba» mientras no haya backend.
+- **Configuración (catálogo de días inhábiles):**
+  - Descansos obligatorios del Art. 74 de la LFT e inhábiles por acuerdo interno, por año, con un mapa anual y el impacto de cada fecha en los periodos programados.
+  - Agregar (fecha y nombre obligatorios, sin repetir fecha), activar o desactivar y eliminar. Un día inactivo se trabaja y sí descuenta; eliminar pide confirmación y, si la fecha es de la LFT, sugiere solo desactivarla.
+  - Al guardar, las fechas de fin de todos los periodos se recalculan con el catálogo nuevo.
 - Programan vacaciones los activos y los comisionados recibidos. Mientras no exista el API, el programa, las solicitudes y las licencias médicas son datos de prueba generados localmente.
 - Portal del colaborador: acceso con número de empleado y una contraseña temporal inicial que debe cambiarse en el primer ingreso. El portal será una sección de este mismo sistema.
 
@@ -177,7 +181,7 @@ Para la base de datos, consulta `db/migraciones/README.md`. La conexión se toma
 - [x] Vacaciones · Solicitudes
 - [x] Vacaciones · Carga masiva
 - [x] Vacaciones · Documentos
-- [ ] Vacaciones · Configuración
+- [x] Vacaciones · Configuración
 - [ ] Portal del colaborador
 - [ ] Incidencias · Bitácora, Expedientes y Avisos de cruce
 - [ ] Backend FastAPI y conexión del frontend a la API
