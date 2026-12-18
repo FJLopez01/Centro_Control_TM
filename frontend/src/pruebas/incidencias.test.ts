@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cruces, listaDias } from "../modulos/incidencias/reglas";
+import { cruces, franja, listaDias } from "../modulos/incidencias/reglas";
 import {
   generarPlantilla,
   sembrarComisiones,
@@ -44,7 +44,13 @@ describe("Incidencias · regla de cruce", () => {
   });
   it("excluye los inhábiles del catálogo", () => {
     const navidad = mapaInhabiles([
-      { fecha: "2026-12-25", nombre: "Navidad", tipo: "lft", base: "LFT art. 74", activo: true },
+      {
+        fecha: "2026-12-25",
+        nombre: "Navidad",
+        tipo: "lft",
+        base: "LFT art. 74",
+        activo: true,
+      },
     ]);
     expect(
       cruces("c1", "2026-12-24", "2026-12-28", [periodo], navidad)[0]?.dias,
@@ -103,5 +109,23 @@ describe("PDF generado", () => {
     offsets.forEach((o, i) =>
       expect(texto.slice(o).startsWith(`${i + 1} 0 obj`)).toBe(true),
     );
+  });
+});
+
+describe("Incidencias · franja del aviso", () => {
+  it("marca licencia, vacaciones y cruce con un día de margen", () => {
+    const f = franja(
+      "2027-01-04",
+      "2027-01-09",
+      "2027-01-07",
+      "2027-01-13",
+      mapaInhabiles([]),
+    );
+    expect(f[0]).toMatchObject({ fecha: "2027-01-03", clase: "we" });
+    expect(f.find((d) => d.fecha === "2027-01-05")?.clase).toBe("lic");
+    expect(f.find((d) => d.fecha === "2027-01-07")?.clase).toBe("x");
+    expect(f.find((d) => d.fecha === "2027-01-09")?.clase).toBe("xw we");
+    expect(f.find((d) => d.fecha === "2027-01-12")?.clase).toBe("vac");
+    expect(f.at(-1)?.fecha).toBe("2027-01-14");
   });
 });

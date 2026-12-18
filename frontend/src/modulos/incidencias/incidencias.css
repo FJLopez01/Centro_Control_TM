@@ -505,3 +505,6 @@
 .inc .vw-fo{overflow-wrap:anywhere}
 @media (max-width:760px){.inc .pp{width:100%;min-height:520px;padding:24px 20px 40px}.inc .pp-tt{font-size:20px}.inc .pp-hd em{display:none}}
 .inc .ex-nadie{padding:16px}
+.inc .av-c{min-width:0}
+@media (max-width:1180px){.inc .avl{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.inc .av-h{flex-wrap:wrap}.inc .av-who{flex:1 1 180px}}

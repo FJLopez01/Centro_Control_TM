@@ -11,6 +11,7 @@ import { Dashboard } from './modulos/colaboradores/Dashboard';
 import { Directorio } from './modulos/colaboradores/Directorio';
 import { Movimientos } from './modulos/colaboradores/Movimientos';
 import { Organigrama } from './modulos/colaboradores/Organigrama';
+import { Avisos } from './modulos/incidencias/Avisos';
 import { Bitacora } from './modulos/incidencias/Bitacora';
 import { Expedientes } from './modulos/incidencias/Expedientes';
 import { Calendario } from './modulos/vacaciones/Calendario';
@@ -36,6 +37,7 @@ const PANTALLAS: Readonly<Record<string, ReactElement>> = {
   'vacaciones/configuracion': <Configuracion />,
   'incidencias/bitacora': <Bitacora />,
   'incidencias/expedientes': <Expedientes />,
+  'incidencias/avisos': <Avisos />,
 };
 
 /**

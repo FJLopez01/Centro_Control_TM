@@ -420,6 +420,7 @@ export function Visor({
                         <Link
                           className="lnk"
                           to={`/incidencias/avisos?aviso=${aviso.id}`}
+                          onClick={alCerrar}
                         >
                           Ver aviso →
                         </Link>

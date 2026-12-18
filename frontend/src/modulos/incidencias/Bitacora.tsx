@@ -518,7 +518,7 @@ function Lista({ datos }: { datos: DatosModulo }) {
             </ul>
           </div>
           {pendientes > 0 && (
-            <Link className="pz-al" to="/incidencias/avisos">
+            <Link className="pz-al" to="/incidencias/avisos?estado=env">
               <span className="pz-al-ic" aria-hidden="true">
                 <CircleAlert size={20} strokeWidth={2.4} />
                 <i />

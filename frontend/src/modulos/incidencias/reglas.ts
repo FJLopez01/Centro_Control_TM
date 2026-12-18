@@ -107,3 +107,52 @@ export function cuerpo(
       return `En ${p.sede}, el ${fechaLarga(r.inicio)}, se levanta la presente acta administrativa a ${n}, N.º ${p.numero}, por «${r.subtipo.toLowerCase()}». Testigos de asistencia: ${r.texto}. ${r.observaciones}`;
   }
 }
+
+export interface DiaFranja {
+  readonly fecha: string;
+  /** lic, vac, x (cruce hábil), xw (cruce inhábil) o vacío; «we» se agrega si no es hábil. */
+  readonly clase: string;
+  readonly habil: boolean;
+}
+
+/** Días alrededor de una licencia (a–b) y un periodo (va–vb), con un día de margen; si pasa de 5 semanas se centra en el periodo. */
+export function franja(
+  a: string,
+  b: string,
+  va: string,
+  vb: string,
+  m: MapaInhabiles,
+): DiaFranja[] {
+  let x = dia(a < va ? a : va) - 1;
+  let y = dia(b > vb ? b : vb) + 1;
+  if (y - x > 34) {
+    x = Math.max(x, dia(va) - 6);
+    y = Math.min(y, dia(vb) + 6);
+  }
+  const out: DiaFranja[] = [];
+  for (let i = x; i <= y; i++) {
+    const f = iso(i);
+    const habil = diaSemana(i) < 5 && !m.has(f);
+    const l = f >= a && f <= b;
+    const v = f >= va && f <= vb;
+    out.push({
+      fecha: f,
+      habil,
+      clase:
+        `${l && v ? (habil ? "x" : "xw") : l ? "lic" : v ? "vac" : ""}${habil ? "" : " we"}`.trim(),
+    });
+  }
+  return out;
+}
+
+/** Texto del aviso que recibe el colaborador. */
+export function mensajeAviso(
+  nombre: string,
+  folio: string,
+  licencia: readonly [string, string],
+  periodo: readonly [string, string],
+  dias: readonly string[],
+): string {
+  const n = dias.length;
+  return `Hola, ${nombre}. Registramos tu licencia médica ${folio} del ${rango(licencia[0], licencia[1], true)}. ${n} ${n === 1 ? "día hábil" : "días hábiles"} (${listaDias(dias)}) ${n === 1 ? "coincide" : "coinciden"} con tus vacaciones programadas del ${rango(periodo[0], periodo[1], true)}. Esos días no se descuentan de tu saldo y el periodo queda como «Reprogramación por licencia médica». Para elegir las nuevas fechas, entrega tu solicitud de cambio al Enlace Administrativo (por escrito, por correo institucional o en ventanilla); adjuntamos el PDF de tu licencia como soporte.`;
+}
