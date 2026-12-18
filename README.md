@@ -147,6 +147,7 @@ La carpeta `Base de Datos/` (padrón real) está excluida del repositorio y nunc
 - **Expedientes:** lista de la plantilla ordenada por número de incidencias, con buscador por nombre o N.º; la persona elegida queda en la URL (`?colaborador=`). El expediente muestra el conteo por tipo, sus vacaciones programadas del semestre en curso en adelante y la línea de tiempo de documentos por mes, cada uno con su PDF.
 - **Visor de PDF:** hoja con el cuerpo del documento según su tipo, hojas y zoom, recorrido con ← → por la bitácora filtrada o el expediente de la persona, detalle, historial de la persona y descarga. Mientras no haya backend, el PDF descargado se genera en el navegador con los datos del registro y la leyenda «sin validez oficial».
 - **Aviso de cruce:** cuando una licencia médica se empalma con vacaciones, se notifica para reprogramar. Solo cuentan los días hábiles del empalme. Las licencias médicas son las mismas que usa Vacaciones.
+- **Avisos de cruce:** total pendiente y días hábiles por reprogramar; pestañas Todos, Pendientes de reprogramar y Reprogramación solicitada (en la URL, `?estado=`). Cada aviso muestra la licencia, el periodo, una franja de días con el cruce marcado, el mensaje para el colaborador (`?aviso=`) y el PDF de la licencia. El aviso pasa a «Reprogramación solicitada» cuando el periodo ya tiene una solicitud de cambio en Vacaciones.
 - Mientras no exista el API, la bitácora es un conjunto de datos de prueba generado localmente.
 
 ## Instalación y ejecución
@@ -191,5 +192,6 @@ Para la base de datos, consulta `db/migraciones/README.md`. La conexión se toma
 - [ ] Portal del colaborador
 - [x] Incidencias · Bitácora y visor de PDF
 - [x] Incidencias · Expedientes
-- [ ] Incidencias · Avisos de cruce y registro
+- [x] Incidencias · Avisos de cruce
+- [ ] Incidencias · Registro de incidencias en 3 pasos
 - [ ] Backend FastAPI y conexión del frontend a la API
